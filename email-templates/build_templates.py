@@ -57,7 +57,7 @@ T['confirmation_email_html'] = doc(g['wrap'](
                  'Hi {{CUSTOMER_NAME}}, your $50 deposit has been received. Your booking is confirmed. The remaining balance is payable on the day of your event.')
     + g['titled']('sand', 'Booking Details', g['rows']([('Booking ID', '#{{BOOKING_ID}}'), ('Location', '{{LOCATION}}'), ('Date', '{{BOOKING_DATE}}'),
         ('Booking Time', '{{BOOKING_TIME}}'), ('Guests', '{{GUESTS}}'), ('Package', '{{PACKAGE}}'), ('Status', 'Deposit Paid', 'color:#2F8F5B;')]))
-    + '{{ADDONS_BLOCK}}'
+    + '{{DETAILS_BLOCK}}' + '{{ADDONS_BLOCK}}'
     + g['titled']('sand', 'Payment Summary', pay_rows)
     + g['note']('Booking Changes:', CHANGES)
     + g['note']('Please note:', 'The $50 deposit is non-refundable. The remaining balance is payable on the day of your event.')
@@ -70,6 +70,8 @@ box_open = f"<div class='kk-box' style='{g['BOX']['sand']}border-radius:18px;pad
 T['addons_block_open'] = (box_open + f"<h2 style='margin:0 0 6px;font-size:18px;color:{INK};'>Add-ons</h2>"
                           "<table role='presentation' style='width:100%;border-collapse:collapse;font-size:15px;'>")
 T['invite_block'] = g['invitation']()
+# Button to the booking's own page (/booking/party-planning#t=<details_token>); blanked if there is no token.
+T['details_block'] = g['button']('{{DETAILS_URL}}', 'View my booking', '{{DETAILS_SUB}}')
 T['min_guest_note'] = g['note']('Minimum charge:', 'Group bookings are charged for a minimum of 10 guests. If fewer than 10 guests attend on the day, your booking will still be charged at the 10-guest rate.')
 
 # ---------------- reminders (RunReminders) ----------------

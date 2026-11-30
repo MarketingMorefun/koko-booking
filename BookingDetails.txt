@@ -76,6 +76,8 @@ query BookingDetails verb=POST {
           let endMs = Number(b.end_ts);
           if (!Number.isFinite(endMs) || endMs < startMs) endMs = startMs + 60000 * (int(p.party_room_minutes) || int(p.free_play_minutes) || 60);
         
+          // A room named after its venue (e.g. "Hurstville") adds nothing, so it is left out.
+          const key = v => text(v).toLowerCase().replace(/^koko\s+/, '').replace(/[^a-z0-9]/g, '');
           const name = text(b.customer_name);
           const venueName = (() => { const n = text(l.Name).replace(/\s*-\s*\d+$/, ''); return /^koko/i.test(n) ? n : 'KOKO ' + n; })();
         
@@ -106,7 +108,7 @@ query BookingDetails verb=POST {
             start: iso(startMs),
             end: iso(endMs),
             guests: int(b.guests),
-            room: party && r ? (text(r.name) || null) : null,
+            room: party && r && text(r.name) && key(r.name) !== key(l.Name) && key(r.name) !== key(venueName) ? text(r.name) : null,
             location: {id: int(l.id || b.location_id), name: venueName, address: text(l.address), phone: PHONE[int(l.id || b.location_id)] || ''},
             package: {
               name: text(p.Name),

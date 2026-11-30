@@ -117,7 +117,7 @@ cancelled / refunded   员工在后台操作
 | 6 | **明年再订**（只发生日单） | 去年派对日期前 6 周早上 9 点；这一年已经又订过的不发 | `{孩子名}'s birthday is coming up — celebrate at KOKO again? 🎂` | [send_followup_emails.txt](send_followup_emails.txt) |
 | 7 | 推荐码补发 | 一次性任务，已经跑完，现在会拒绝所有调用 | `You've got a $30 referral code from KOKO Amusement` | [BackfillReferralCodesAndCredits.txt](BackfillReferralCodesAndCredits.txt) |
 
-- **确认邮件的内容：** 订单详情、加购分项、付款汇总（含折扣行、已付金额、余额）、改期须知、定金不退说明（付清的单会换掉这段）、生日邀请函下载区（团体单不显示）、推荐码卡片、客户资料。
+- **确认邮件的内容：** 订单详情、「View my booking」按钮（打开 `/booking/party-planning#t=<details_token>`，和短信是同一个链接；链接在发信时生成，生成失败就不显示按钮）、加购分项、付款汇总（含折扣行、已付金额、余额）、改期须知、定金不退说明（付清的单会换掉这段）、生日邀请函下载区（团体单不显示）、推荐码卡片、客户资料。
 - **确认邮件发送失败时：** `confirmation_email_sent_at` 保持空白，员工后台显示「Confirmation email: —」，后台记录错误及尝试次数，每隔至少 5 分钟自动重试，最多 5 次；失败达到 3 次或永久退信会通知负责人。员工可筛选 Email follow-up，核对后重发。Resend 接收为 accepted；投递回调启用后才会显示 delivered／bounced 等真实状态。重发接口要求 ADMIN_KEY。
 - **提醒邮件** 只有在 Resend 收下后才会标记为已发送，失败的会在下一轮重试。
 - **联系邮箱** 统一写的是 `marketing@kokoamusement.com.au`。
@@ -156,15 +156,16 @@ cancelled / refunded   员工在后台操作
 
 | 短信 | 什么时候发 | 内容 |
 |---|---|---|
-| **确认短信** | Stripe 付款成功时立刻发；没发出去的，付款后 6 小时内每 5 分钟补发 | `KOKO Amusement: Mia's birthday party is confirmed for Sat 28 Nov 4:30pm at KOKO Hornsby. Booking #537. Full details are in your email.` |
-| **前一天提醒** | 活动前一天早上 10 点（悉尼）起，已付款和发票单都发 | `KOKO Amusement: See you tomorrow! Mia's party is at 4:30pm, KOKO Town Hall, 614 George Street, Sydney NSW 2000. Questions? Call (02) 5657 3322.` |
+| **确认短信** | Stripe 付款成功时立刻发；没发出去的，付款后 6 小时内每 5 分钟补发 | `Hi, it's George from KOKO Amusement! Woohoo! Max's birthday party is locked in: Sun 20 Dec, 3:00pm at KOKO Hurstville. I'm already practising my party dance! Your booking, party tips & invitation: <链接>`（团体单：`Your KOKO visit is locked in … I'll have the games warmed up for you! Your booking details & FAQs: <链接>`） |
+| **前一天提醒** | 活动前一天早上 10 点（悉尼）起，已付款和发票单都发 | `George from KOKO here. Tomorrow's the big day for Max! 3:00pm at KOKO Hurstville. Any questions? Call (02) 8529 8623. Directions & booking details: <链接> See you tomorrow! George` |
 
 - 来源是 [send_booking_sms.txt](send_booking_sms.txt)。付款时由 `fulfil_paid_booking` 调用，定时部分由 `RunReminders` 调用。短信出问题不会影响付款和邮件。
 - **开关：** Xano 工作区变量 `MOBILE_MESSAGE_USERNAME`、`MOBILE_MESSAGE_PASSWORD`（Mobile Message 后台 Settings → API）和 `MOBILE_MESSAGE_SENDER`（已批准的发件人，比如 `KOKO`）。三个有一个是空的，就什么都不发、也不做记录。
 - 客户电话不是澳洲手机号、或者客户回复过 STOP，就跳过，不再重试。发送失败会重试，失败 5 次后放弃，并给 `marketing@kokoamusement.com.au` 发 `[ACTION NEEDED] Booking SMS failed #ID`。
 - 每次发送结果都写在订单的 `sms_log` 里（最新的在最上面）；`confirmation_sms_at`、`day_before_sms_at` 记录已经发过。
 - 只支持纯英文字符：孩子名字是中文等其他字符时，短信里改写成 "Your booking"。
-- 门店电话写在函数里的 `PHONE` 表里，地址读 `Locations.address`。
+- 门店电话写在函数里的 `PHONE` 表里。
+- `<链接>` 是 `https://www.kokoamusement.com.au/booking/party-planning#t=<details_token>`，和确认邮件里的「View my booking」是同一个。发送时 Mobile Message 会把它缩成 `addr.au/xxxxxx` 短链接（`shorten_urls: true`，跳转时保留 `#t=`），每条仍算 2 段，约 2 credits；改文案时控制在 306 个字符以内，且不要用 emoji。
 
 ### 目前客户收不到的邮件
 - 员工在后台**改了订单**：只有门店收到 `[BOOKING CHANGED]`，客户收不到更新后的确认邮件，需要员工手动点「重发确认」。
