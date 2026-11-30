@@ -91,15 +91,15 @@
     ['Do I need to email KOKO if my guest numbers change?',
       'No email needed. We’ll count how many guests are playing when you check in. If fewer than 10 play, your booking can still go ahead and you’ll be charged for 10. For 10 or more, you’ll pay for the number who play. Your venue’s capacity still applies.'],
     ['Can I change my booking date or package?',
-      'To change your date or package, email marketing@kokoamusement.com.au with your booking ID at least 24 hours before your visit. Changes are subject to availability.'],
+      `To change your date or package, email ${supportEmail} with your booking ID at least 24 hours before your visit. Changes are subject to availability.`],
     ['What if we’re running late or can’t make it?',
       'Call the venue with your expected arrival time or let the team know you can’t make it. Your booking may still finish at its scheduled time.'],
     ['Can I cancel or get my deposit back?',
-      'Email us with your booking number as soon as your plans change. The standard deposit is non-refundable unless the law requires a refund or KOKO approves one.'],
+      'Email us with your booking number as soon as your plans change. The standard deposit is non-refundable.'],
     ['Can I get a receipt or tax invoice?',
       'Email us with your booking number. For a business or school invoice, include the billing name and any purchase order reference you need shown.'],
     ['I paid but can’t find my confirmation. What should I do?',
-      'Check your junk folder and the email you booked with. If you still can’t find it, contact us with your booking number and proof of payment so we can check before you pay again.']
+      `Check your junk folder and the email you booked with. If you still can’t find it, email ${supportEmail} with your booking number and proof of payment so we can check before you pay again.`]
   ];
   const birthdayQuestions = [
     ['Can we arrive early and set up the party room?',
@@ -390,6 +390,7 @@
     #koko-booking-details .kbd-question-answer {
       padding: 0 clamp(.9rem, 2vw, 1.25rem) .95rem; color: var(--kbd-muted); font-size: .9375rem;
     }
+    #koko-booking-details .kbd-question-answer a { overflow-wrap: anywhere; text-decoration: underline; }
     #koko-booking-details .kbd-questions > .kbd-actions { margin-top: 1.25rem; }
 
     @media (max-width: 34.99rem) {
@@ -481,7 +482,11 @@
 
   function faqCard([question, answer]) {
     const item = node('details', 'kbd-question');
-    item.append(toggleSummary(question), node('p', 'kbd-question-answer', answer));
+    const paragraph = node('p', 'kbd-question-answer');
+    const [before, after] = answer.split(supportEmail);
+    paragraph.append(before);
+    if (after !== undefined) paragraph.append(link(supportEmail, 'mailto:' + supportEmail), after);
+    item.append(toggleSummary(question), paragraph);
     return item;
   }
 
