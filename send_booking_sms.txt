@@ -1,0 +1,371 @@
+// Booking SMS through Mobile Message (mobilemessage.com.au):
+//  - confirmation: right after a Stripe payment (fulfil_paid_booking passes booking_id),
+//    retried by the 5-minute RunReminders scan for bookings paid in the last 6 hours.
+//  - day_before:  from 10am Sydney the day before the event (paid or invoice bookings).
+// Credentials are workspace variables MOBILE_MESSAGE_USERNAME / MOBILE_MESSAGE_PASSWORD
+// (Settings > API in Mobile Message) and MOBILE_MESSAGE_SENDER (an approved sender ID).
+// While any of them is empty nothing is sent or marked, so this is safe to deploy first.
+// A booking is marked (confirmation_sms_at / day_before_sms_at) once Mobile Message accepts
+// the SMS or it is skipped for good (no mobile number, customer replied STOP); after 5
+// failed tries it is marked too and marketing gets an [ACTION NEEDED] email.
+// Every SMS links to /booking/party-planning#t=<details_token> (ensure_details_token
+// creates the code when the SMS is sent; BookingDetails serves the page).
+// Preview: booking_id + force_kind ("confirmation" / "day_before") renders that SMS for
+// any booking regardless of timing, and never sends.
+function send_booking_sms {
+  input {
+    bool send?
+    int booking_id?
+    text force_kind?
+  }
+
+  stack {
+    var $now_ts {
+      value = "now"|to_timestamp
+    }
+  
+    var $configured {
+      value = false
+    }
+  
+    conditional {
+      if ($env.MOBILE_MESSAGE_USERNAME != null && $env.MOBILE_MESSAGE_USERNAME != "" && $env.MOBILE_MESSAGE_PASSWORD != null && $env.MOBILE_MESSAGE_PASSWORD != "" && $env.MOBILE_MESSAGE_SENDER != null && $env.MOBILE_MESSAGE_SENDER != "") {
+        var $configured {
+          value = true
+        }
+      }
+    }
+  
+    var $paid_since {
+      value = $now_ts|add_ms_to_timestamp:-21600000
+    }
+  
+    var $horizon {
+      value = $now_ts|add_ms_to_timestamp:172800000
+    }
+  
+    db.query bookings {
+      where = ($db.bookings.status == "deposit_paid" || $db.bookings.status == "paid") && $db.bookings.confirmation_sms_at == null && $db.bookings.paid_at > $paid_since
+      return = {type: "list"}
+    } as $ConfirmCandidates
+  
+    db.query bookings {
+      where = ($db.bookings.status == "deposit_paid" || $db.bookings.status == "paid" || $db.bookings.status == "confirmed") && $db.bookings.day_before_sms_at == null && $db.bookings.start_ts > $now_ts && $db.bookings.start_ts < $horizon
+      return = {type: "list"}
+    } as $DayBeforeCandidates
+  
+    var $Forced {
+      value = null
+    }
+  
+    var $preview_only {
+      value = false
+    }
+  
+    conditional {
+      if (($input.booking_id|first_notnull:0) > 0 && $input.force_kind != null && $input.force_kind != "") {
+        db.get bookings {
+          field_name = "id"
+          field_value = $input.booking_id
+        } as $Forced
+      
+        var $preview_only {
+          value = true
+        }
+      }
+    }
+  
+    db.query Locations {
+      return = {type: "list"}
+      output = ["id", "Name", "address"]
+    } as $Locations
+  
+    api.lambda {
+      code = """
+          // Decides which SMS are due and writes them. Pure: no network, no DB.
+          const LIMIT = 20;
+          const now = Date.now();
+          const only = Number($input.booking_id || 0);
+          const PHONE = {1: '(02) 5657 3322', 3: '(02) 8590 3228', 4: '(02) 8529 8623', 5: '(02) 9059 8236', 6: '0482 046 477', 11: '(02) 9059 8236'};
+          const parts = (ts, opts) => {
+            const o = {};
+            for (const p of new Intl.DateTimeFormat('en-AU', {timeZone: 'Australia/Sydney', ...opts}).formatToParts(new Date(ts))) o[p.type] = p.value;
+            return o;
+          };
+          const syd = ts => { const o = parts(ts, {year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23'}); return {y: +o.year, m: +o.month, d: +o.day, h: +o.hour}; };
+          // Sydney wall-clock time -> epoch ms (handles DST by measuring the offset at that instant).
+          const sydTs = (y, m, d, h) => { const guess = Date.UTC(y, m - 1, d, h); const p = syd(guess); return guess - (Date.UTC(p.y, p.m - 1, p.d, p.h) - guess); };
+          const time = ts => { const o = parts(ts, {hour: 'numeric', minute: '2-digit', hour12: true}); return `${o.hour}:${o.minute}${String(o.dayPeriod || '').toLowerCase().replace(/\s/g, '')}`; };
+          const day = ts => { const o = parts(ts, {weekday: 'short', day: 'numeric', month: 'short'}); return `${o.weekday} ${o.day} ${o.month}`; };
+          // Plain SMS text only (GSM): straighten quotes and dashes, drop anything else.
+          const clean = s => String(s == null ? '' : s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/[\s ]+/g, ' ').trim();
+          const ascii = s => /^[\x20-\x7E]*$/.test(s);
+          const mobile = p => {
+            let d = String(p == null ? '' : p).replace(/\D/g, '');
+            if (d.length === 11 && d.startsWith('614')) d = '0' + d.slice(2);
+            if (d.length === 9 && d[0] === '4') d = '0' + d;
+            return /^04\d{8}$/.test(d) ? d : '';
+          };
+          const locs = Object.fromEntries(($var.Locations || []).map(l => [l.id, l]));
+          const venue = b => { const n = clean((locs[b.location_id] || {}).Name).replace(/\s*-\s*\d+$/, ''); return /^koko/i.test(n) ? n : 'KOKO ' + n; };
+          const child = b => { const c = clean(b.birthday_child_name); return b.booking_type === 'birthday_party' && c && ascii(c) && c.length <= 30 ? c : ''; };
+        
+          const due = [];
+          // Each SMS ends with a link to the Party Planning page. The random code in it
+          // (details_token) is only created when the SMS is really sent, so the text is
+          // split around the link: before + LINK + token + after.
+          const LINK = 'https://www.kokoamusement.com.au/booking/party-planning#t=';
+          const gsm = t => t.replace(/[^\x20-\x7E\n]/g, '');
+          const push = (b, kind, before, after) => {
+            const to = mobile(b.customer_phone);
+            due.push({
+              id: b.id, kind, to,
+              before: gsm(before),
+              after: gsm(after),
+              message: gsm(before) + LINK + 'X'.repeat(24) + gsm(after),
+              skip_reason: to ? '' : 'No Australian mobile number',
+              sms_log: b.sms_log || '',
+              sms_failures: Number(b.sms_failures || 0)
+            });
+          };
+        
+          // George's voice (the KOKO mascot from the emails). Plain text, no emoji: an emoji
+          // switches the whole SMS to Unicode, which costs about twice as much.
+          const confirmation = b => {
+            const c = child(b);
+            const when = `${day(b.start_ts)}, ${time(b.start_ts)} at ${venue(b)}`;
+            const body = c
+              ? `Woohoo! ${c}'s birthday party is locked in: ${when}.\n\nI'm already practising my party dance!`
+              : `Woohoo! Your KOKO visit is locked in: ${when}.\n\nI'll have the games warmed up for you!`;
+            const label = c ? 'Your booking, party tips & invitation:' : 'Your booking details & FAQs:';
+            push(b, 'confirmation', `Hi, it's George from KOKO Amusement!\n\n${body}\n\n${label}\n`, '');
+          };
+          const dayBefore = b => {
+            const c = child(b);
+            // The address and map are on the linked page; leaving them out keeps this at 2 SMS.
+            const phone = PHONE[b.location_id];
+            const lead = c ? `Tomorrow's the big day for ${c}!` : `Tomorrow's the big day!`;
+            push(b, 'day_before', `George from KOKO here. ${lead}\n\n${time(b.start_ts)} at ${venue(b)}\n\n${phone ? 'Running late? Call ' + phone + '.\n' : ''}Directions & booking details:\n`, '\n\nSee you tomorrow!\nGeorge');
+          };
+
+          if ($var.Forced) {
+            if ($var.Forced.start_ts) ($input.force_kind === 'day_before' ? dayBefore : confirmation)($var.Forced);
+            return {due};
+          }
+        
+          for (const b of ($var.ConfirmCandidates || [])) {
+            if (due.length >= LIMIT) break;
+            if (only && b.id !== only) continue;
+            if (b.start_ts) confirmation(b);
+          }
+        
+          if (!only) {
+            for (const b of ($var.DayBeforeCandidates || [])) {
+              if (due.length >= LIMIT) break;
+              if (!b.start_ts) continue;
+              const p = syd(b.start_ts);
+              const from = sydTs(p.y, p.m, p.d - 1, 10);
+              const until = sydTs(p.y, p.m, p.d, 0);
+              if (now >= from && now < until) dayBefore(b);
+            }
+          }
+          return {due};
+        """
+      timeout = 10
+    } as $Plan
+  
+    var $results {
+      value = []
+    }
+  
+    foreach ($Plan.due) {
+      each as $Sms {
+        try_catch {
+          try {
+            var $outcome {
+              value = "preview"
+            }
+          
+            var $detail {
+              value = $Sms.skip_reason
+            }
+          
+            conditional {
+              if ($input.send && $preview_only == false && $configured == false) {
+                var $outcome {
+                  value = "not_configured"
+                }
+              }
+            
+              elseif ($input.send && $preview_only == false && $Sms.skip_reason != "") {
+                var $outcome {
+                  value = "skipped"
+                }
+              }
+            
+              elseif ($input.send && $preview_only == false) {
+                function.run ensure_details_token {
+                  input = {booking_id: $Sms.id}
+                } as $Token
+
+                precondition (($Token.token|strlen) == 24) {
+                  error = "Could not create the booking details link"
+                }
+
+                var $message {
+                  value = $Sms.before
+                    |concat:"https://www.kokoamusement.com.au/booking/party-planning#t=":""
+                    |concat:$Token.token:""
+                    |concat:$Sms.after:""
+                }
+
+                var $mm_auth {
+                  value = "Authorization: Basic "
+                    |concat:($env.MOBILE_MESSAGE_USERNAME
+                      |concat:":":""
+                      |concat:$env.MOBILE_MESSAGE_PASSWORD:""
+                      |base64_encode
+                    ):""
+                }
+              
+                api.request {
+                  url = "https://api.mobilemessage.com.au/v1/messages"
+                  method = "POST"
+                  params = {
+                    messages : []|push:{to: $Sms.to, message: $message, sender: $env.MOBILE_MESSAGE_SENDER, custom_ref: "koko-"|concat:$Sms.kind:""|concat:"-":""|concat:($Sms.id|to_text):""}
+                    max_parts: 3
+                    shorten_urls: false
+                  }
+                
+                  headers = []
+                    |push:$mm_auth
+                    |push:"Content-Type: application/json"
+                    |push:("Idempotency-Key: koko-sms/"
+                      |concat:$Sms.kind:""
+                      |concat:"/":""
+                      |concat:($Sms.id|to_text):""
+                    )
+                } as $Sent
+              
+                api.lambda {
+                  code = """
+                      const r = ($var.Sent && $var.Sent.response) || {};
+                      const res = (r.result && typeof r.result === 'object') ? r.result : {};
+                      const m = (Array.isArray(res.results) && res.results[0]) || {};
+                      const why = String(m.error || m.message_status || res.error || res.message || r.result || '').slice(0, 200);
+                      if (r.status >= 200 && r.status < 300 && m.status === 'success') return {outcome: 'sent', detail: String(m.message_id || '')};
+                      if (m.status === 'blocked') return {outcome: 'skipped', detail: 'Customer opted out of SMS (replied STOP)'};
+                      if (m.status === 'error' && /phone number/i.test(why)) return {outcome: 'skipped', detail: 'Mobile Message rejected the number'};
+                      return {outcome: 'failed', detail: ('HTTP ' + r.status + ' ' + (m.status || '') + ' ' + why).trim()};
+                    """
+                  timeout = 5
+                } as $Read
+              
+                var $outcome {
+                  value = $Read.outcome
+                }
+              
+                var $detail {
+                  value = $Read.detail
+                }
+              }
+            }
+          
+            conditional {
+              if ($outcome == "sent" || $outcome == "skipped" || $outcome == "failed") {
+                var $failures {
+                  value = ($outcome == "failed") ? ($Sms.sms_failures + 1) : 0
+                }
+              
+                var $finished {
+                  value = $outcome != "failed" || $failures >= 5
+                }
+              
+                var $log {
+                  value = ($now_ts|format_timestamp:"Y-m-d H:i":"Australia/Sydney")|concat:" ":""|concat:$Sms.kind:""|concat:" SMS ":""|concat:$outcome:""|concat:(($detail != "") ? (": "|concat:$detail:"") : ""):""|concat:(($outcome == "failed" && $failures >= 5) ? " (gave up after 5 tries)" : ""):""|concat:"\n":""|concat:$Sms.sms_log:""
+                }
+              
+                conditional {
+                  if ($finished && $Sms.kind == "confirmation") {
+                    db.patch bookings {
+                      field_name = "id"
+                      field_value = $Sms.id
+                      data = ```
+                        {
+                          confirmation_sms_at: $now_ts
+                          sms_failures       : 0
+                          sms_log            : $log
+                        }
+                        ```
+                    } as $Marked
+                  }
+                
+                  elseif ($finished && $Sms.kind == "day_before") {
+                    db.patch bookings {
+                      field_name = "id"
+                      field_value = $Sms.id
+                      data = ```
+                        {
+                          day_before_sms_at: $now_ts
+                          sms_failures     : 0
+                          sms_log          : $log
+                        }
+                        ```
+                    } as $Marked
+                  }
+                
+                  else {
+                    db.patch bookings {
+                      field_name = "id"
+                      field_value = $Sms.id
+                      data = {sms_failures: $failures, sms_log: $log}
+                    } as $Marked
+                  }
+                }
+              
+                conditional {
+                  if ($outcome == "failed" && $failures >= 5) {
+                    api.request {
+                      url = "https://api.resend.com/emails"
+                      method = "POST"
+                      params = ```
+                        {
+                          from   : "KOKO Amusement <booking@mail.morefun.com.au>"
+                          to     : "marketing@kokoamusement.com.au"
+                          subject: "[ACTION NEEDED] Booking SMS failed #"|concat:($Sms.id|to_text):""
+                          text   : "The "|concat:$Sms.kind:""|concat:" SMS for booking #":""|concat:($Sms.id|to_text):""|concat:" could not be sent after 5 tries. Last error: ":""|concat:$detail:""|concat:". Check the Mobile Message account (credits, sender ID, API key) and contact the customer if needed.":""
+                        }
+                        ```
+                      headers = []
+                        |push:("Authorization: Bearer "|concat:$env.RESEND_API_KEY:"")
+                        |push:"Content-Type: application/json"
+                        |push:("Idempotency-Key: koko-sms-alert/"
+                          |concat:$Sms.kind:""
+                          |concat:"/":""
+                          |concat:($Sms.id|to_text):""
+                        )
+                    } as $Alert
+                  }
+                }
+              }
+            }
+          
+            var $results {
+              value = $results
+                |push:{id: $Sms.id, kind: $Sms.kind, to: $Sms.to, message: $Sms.message, outcome: $outcome, detail: $detail}
+            }
+          }
+        
+          catch {
+            var $results {
+              value = $results
+                |push:{id: $Sms.id, kind: $Sms.kind, outcome: "error"}
+            }
+          }
+        }
+      }
+    }
+  }
+
+  response = {configured: $configured, results: $results}
+}

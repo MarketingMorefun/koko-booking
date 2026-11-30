@@ -39,6 +39,7 @@
 3. 结算预留的折扣：标记为已用，或者给推荐人发 $30 抵扣。
 4. 给这位客户再发一张 $30 抵扣，下次可用。
 5. 发确认邮件（见「三、邮件」）。发送失败会每 5 分钟自动重试，最多 5 次（`booking_reliability_worker`，随 `RunReminders` 一起运行）。
+   同时发确认短信（见「三、D. 短信」）。
 6. 团体订单有麻将加购的，调用 `reserve_mahjong_rooms`，在 Cityheroes 麻将系统里占房。
 
 Stripe 发来 `checkout.session.expired` 时，只处理该订单当前使用的 Session。确认链接已过期后释放房间和预留抵扣：创建未满 24 小时回到可恢复的 `hold`，超过 24 小时才变成 `expired`。每 5 分钟的对账也会核对 Stripe，补处理迟到的成功或过期事件。
@@ -84,7 +85,7 @@ cancelled / refunded   员工在后台操作
 
 | 频率 | 由谁执行 | 做什么 |
 |---|---|---|
-| 每 5 分钟 | Apps Script `Reminders.gs` | 调用 `RunReminders`：付款过期对账、确认邮件补救、感谢／明年再订邮件，然后发弃单提醒 |
+| 每 5 分钟 | Apps Script `Reminders.gs` | 调用 `RunReminders`：付款过期对账、确认邮件补救、感谢／明年再订邮件、短信（确认短信补发、前一天提醒），然后发弃单提醒 |
 | 每小时 | Apps Script `SyncBookings.gs` | 同步表格、日历，给门店发邮件 |
 | 每天凌晨 3 点 | Apps Script `BirthdaySync.gs` | 给会员发生日礼品码，同步 Members 表格 |
 | 每次有人下单 | Xano `expire_stale_holds`（每 5 分钟也执行） | 先核对付款链接到期，再把超过 24 小时未付的购物车改为 `expired` |
@@ -151,10 +152,24 @@ cancelled / refunded   员工在后台操作
 - **`[ACTION NEEDED] Booking confirmation failed #ID`**：确认邮件退信、投递失败，或者重试 3 次以上仍然失败，需要员工核对客户邮箱后重发。
 - **`[ACTION NEEDED] Mahjong rooms not held for KOKO booking #ID`**：团体单已经付款，但在 Cityheroes 占麻将房失败了。这封邮件由 Resend 发到 `marketing@kokoamusement.com.au`，需要人工去补占房。来源是 [reserve_mahjong_rooms.txt](reserve_mahjong_rooms.txt)。
 
+### D. 发给客户的短信（Mobile Message）
+
+| 短信 | 什么时候发 | 内容 |
+|---|---|---|
+| **确认短信** | Stripe 付款成功时立刻发；没发出去的，付款后 6 小时内每 5 分钟补发 | `KOKO Amusement: Mia's birthday party is confirmed for Sat 28 Nov 4:30pm at KOKO Hornsby. Booking #537. Full details are in your email.` |
+| **前一天提醒** | 活动前一天早上 10 点（悉尼）起，已付款和发票单都发 | `KOKO Amusement: See you tomorrow! Mia's party is at 4:30pm, KOKO Town Hall, 614 George Street, Sydney NSW 2000. Questions? Call (02) 5657 3322.` |
+
+- 来源是 [send_booking_sms.txt](send_booking_sms.txt)。付款时由 `fulfil_paid_booking` 调用，定时部分由 `RunReminders` 调用。短信出问题不会影响付款和邮件。
+- **开关：** Xano 工作区变量 `MOBILE_MESSAGE_USERNAME`、`MOBILE_MESSAGE_PASSWORD`（Mobile Message 后台 Settings → API）和 `MOBILE_MESSAGE_SENDER`（已批准的发件人，比如 `KOKO`）。三个有一个是空的，就什么都不发、也不做记录。
+- 客户电话不是澳洲手机号、或者客户回复过 STOP，就跳过，不再重试。发送失败会重试，失败 5 次后放弃，并给 `marketing@kokoamusement.com.au` 发 `[ACTION NEEDED] Booking SMS failed #ID`。
+- 每次发送结果都写在订单的 `sms_log` 里（最新的在最上面）；`confirmation_sms_at`、`day_before_sms_at` 记录已经发过。
+- 只支持纯英文字符：孩子名字是中文等其他字符时，短信里改写成 "Your booking"。
+- 门店电话写在函数里的 `PHONE` 表里，地址读 `Locations.address`。
+
 ### 目前客户收不到的邮件
 - 员工在后台**改了订单**：只有门店收到 `[BOOKING CHANGED]`，客户收不到更新后的确认邮件，需要员工手动点「重发确认」。
 - 员工在后台**取消订单或退款**：客户不会收到任何邮件。
-- **活动前一天的提醒**：没有。
+- **活动前一天的提醒**：没有邮件，只有短信（见上面 D）。
 - 订单 24 小时未付款被**过期**：客户不会收到通知。
 
 ---
@@ -185,6 +200,7 @@ cancelled / refunded   员工在后台操作
 | 密钥 | 存放位置 | 对应的另一端 |
 |---|---|---|
 | `RESEND_API_KEY` / `MC_API_KEY` | Xano 工作区变量 | — |
+| `MOBILE_MESSAGE_USERNAME` / `MOBILE_MESSAGE_PASSWORD` / `MOBILE_MESSAGE_SENDER` | Xano 工作区变量 | Mobile Message 后台 Settings → API |
 | `REMINDER_SECRET` | Xano 工作区变量 | Apps Script Script Property（GitHub 手动备份流程也用它） |
 | `SHEET_EXPORT_KEY` | Xano 工作区变量 | Apps Script `XANO_EXPORT_KEY` |
 | `ADMIN_KEY` | Xano 工作区变量 | 员工在后台页面输入 |

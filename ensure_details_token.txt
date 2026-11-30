@@ -1,0 +1,59 @@
+// Returns the booking's details_token (the random code in the Party Planning page link,
+// /booking/party-planning#t=<token>), creating it once if it is missing. 24 characters
+// from A-Z a-z 0-9 - _ (144 random bits), so it can't be guessed. Runs under a row lock
+// so two callers can never hand out two different links for the same booking.
+function ensure_details_token {
+  input {
+    int booking_id
+  }
+
+  stack {
+    var $token {
+      value = ""
+    }
+  
+    db.transaction {
+      stack {
+        db.get bookings {
+          field_name = "id"
+          field_value = $input.booking_id
+          lock = true
+        } as $Booking
+      
+        conditional {
+          if ($Booking != null) {
+            var $token {
+              value = $Booking.details_token|first_notnull:""
+            }
+          
+            conditional {
+              if (($token|strlen) != 24) {
+                api.lambda {
+                  code = """
+                      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+                      const bytes = new Uint8Array(24);
+                      crypto.getRandomValues(bytes);
+                      return Array.from(bytes, x => chars[x & 63]).join('');
+                    """
+                  timeout = 5
+                } as $NewToken
+              
+                db.patch bookings {
+                  field_name = "id"
+                  field_value = $Booking.id
+                  data = {details_token: $NewToken}
+                } as $Saved
+              
+                var $token {
+                  value = $NewToken
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  response = {token: $token}
+}

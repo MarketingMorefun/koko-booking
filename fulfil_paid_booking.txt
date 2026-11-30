@@ -54,6 +54,22 @@ function fulfil_paid_booking {
         request_id: ""
       }
     } as $Email
+  
+    // Confirmation SMS (Mobile Message). Never lets an SMS problem touch the payment flow;
+    // anything missed here is retried by the RunReminders scan.
+    try_catch {
+      try {
+        function.run send_booking_sms {
+          input = {send: true, booking_id: $input.booking_id}
+        } as $Sms
+      }
+    
+      catch {
+        var $sms_failed {
+          value = true
+        }
+      }
+    }
   }
 
   response = {ok: true}

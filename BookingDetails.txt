@@ -1,0 +1,139 @@
+// Public, read-only booking details for the Party Planning page
+// (/booking/party-planning#t=<token>, see BOOKING_DETAILS_PAGE.md).
+// Looked up only by the booking's random 24-character details_token, never by booking ID,
+// so nobody can browse other customers' bookings. Returns no email, phone, referral code,
+// payment link or internal notes. Any miss (bad token, unpaid or expired booking) is the
+// same 404, so the response never says why.
+query BookingDetails verb=POST {
+  api_group = "KOKO Booking"
+
+  input {
+    text t?
+  }
+
+  stack {
+    var $token {
+      value = $input.t|first_notnull:""
+    }
+  
+    precondition (($token|strlen) == 24) {
+      error_type = "notfound"
+      error = "Not found"
+    }
+  
+    db.query bookings {
+      where = $db.bookings.details_token == $token
+      return = {type: "single"}
+    } as $Booking
+  
+    precondition ($Booking != null && ($Booking.status == "deposit_paid" || $Booking.status == "paid" || $Booking.status == "confirmed" || $Booking.status == "cancelled" || $Booking.status == "refunded")) {
+      error_type = "notfound"
+      error = "Not found"
+    }
+  
+    db.get Locations {
+      field_name = "id"
+      field_value = $Booking.location_id
+    } as $Location
+  
+    db.get Packages {
+      field_name = "id"
+      field_value = $Booking.package_id
+    } as $Package
+  
+    var $Room {
+      value = null
+    }
+  
+    conditional {
+      if (($Booking.party_room_id|first_notnull:0) > 0) {
+        db.get party_rooms {
+          field_name = "id"
+          field_value = $Booking.party_room_id
+        } as $Room
+      }
+    }
+  
+    api.lambda {
+      code = """
+          // Shapes the booking for the page. Pure: no network, no DB.
+          const b = $var.Booking, l = $var.Location || {}, p = $var.Package || {}, r = $var.Room;
+          const PHONE = {1: '(02) 5657 3322', 3: '(02) 8590 3228', 4: '(02) 8529 8623', 5: '(02) 9059 8236', 6: '0482 046 477', 11: '(02) 9059 8236'};
+          const int = v => { const n = Math.round(Number(v)); return Number.isFinite(n) ? n : 0; };
+          const text = v => String(v == null ? '' : v).replace(/[\s ]+/g, ' ').trim();
+          const iso = ms => {
+            const d = new Date(Number(ms));
+            const o = {};
+            for (const x of new Intl.DateTimeFormat('en-AU', {timeZone: 'Australia/Sydney', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'}).formatToParts(d)) o[x.type] = x.value;
+            const local = Date.UTC(+o.year, +o.month - 1, +o.day, +o.hour, +o.minute, +o.second);
+            const off = Math.round((local - d.getTime()) / 60000);
+            const sign = off >= 0 ? '+' : '-', a = Math.abs(off);
+            return `${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}:${o.second}${sign}${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`;
+          };
+        
+          const party = b.booking_type === 'birthday_party';
+          const startMs = Number(b.start_ts);
+          let endMs = Number(b.end_ts);
+          if (!Number.isFinite(endMs) || endMs < startMs) endMs = startMs + 60000 * (int(p.party_room_minutes) || int(p.free_play_minutes) || 60);
+        
+          const name = text(b.customer_name);
+          const venueName = (() => { const n = text(l.Name).replace(/\s*-\s*\d+$/, ''); return /^koko/i.test(n) ? n : 'KOKO ' + n; })();
+        
+          let addons = [];
+          try { addons = typeof b.addons_json === 'string' ? JSON.parse(b.addons_json || '[]') : (b.addons_json || []); } catch (e) { addons = []; }
+          if (!Array.isArray(addons)) addons = [];
+        
+          const discount = int(b.discount_cents);
+          const reason = text(b.discount_reason);
+          const discountLabel = discount <= 0 ? ''
+            : reason === 'referral' ? 'Referral discount'
+            : reason === 'repeat_customer' ? 'Returning customer discount'
+            : reason ? 'Promo code ' + reason.toUpperCase() : 'Discount';
+        
+          const packageCents = int(b.package_total_cents);
+          const addonsCents = int(b.addons_total_cents);
+          const total = int(b.grand_total_cents) || packageCents + addonsCents;
+          const paid = int(b.deposit_paid_cents);
+          const method = b.status === 'confirmed' ? 'invoice'
+            : (b.checkout_payment_type === 'full' || b.status === 'paid') ? 'full' : 'deposit';
+        
+          return {
+            reference: String(b.id),
+            type: party ? 'birthday_party' : 'group_booking',
+            status: (b.status === 'cancelled' || b.status === 'refunded') ? 'cancelled' : 'confirmed',
+            greeting_name: (party ? name.split(' ')[0] : name) || 'there',
+            child_name: party ? (text(b.birthday_child_name) || null) : null,
+            start: iso(startMs),
+            end: iso(endMs),
+            guests: int(b.guests),
+            room: party && r ? (text(r.name) || null) : null,
+            location: {id: int(l.id || b.location_id), name: venueName, address: text(l.address), phone: PHONE[int(l.id || b.location_id)] || ''},
+            package: {
+              name: text(p.Name),
+              free_play_minutes: int(p.free_play_minutes),
+              party_room_minutes: int(p.party_room_minutes),
+              claw_games: int(p.claw_games),
+              feature_games: int(p.feature_games),
+              preloaded_tickets: int(p.preloaded_tickets),
+              celebrant_bonus_tickets: int(p.celebrant_bonus_tickets)
+            },
+            addons: addons.map(a => ({name: text(a.addon_name), qty: int(a.qty), option_label: text(a.option_label), line_total_cents: int(a.line_total_cents)})),
+            payment: {
+              package_cents: packageCents,
+              addons_cents: addonsCents,
+              total_cents: total,
+              discount_cents: discount,
+              discount_label: discountLabel,
+              paid_cents: paid,
+              fee_cents: method === 'invoice' ? 0 : int(b.surcharge_cents),
+              balance_cents: int(b.balance_due_cents),
+              method
+            }
+          };
+        """
+      timeout = 10
+    } as $Details
+  }
+
+  response = {ok: true, booking: $Details}
+}

@@ -76,6 +76,22 @@ query RunReminders verb=POST {
           }
         }
       
+        // Booking SMS (confirmation retries + day-before reminder). Isolated the
+        // same way, so an SMS problem never stops the reminder emails.
+        try_catch {
+          try {
+            function.run send_booking_sms {
+              input = {send: true}
+            } as $Sms
+          }
+        
+          catch {
+            var $sms_failed {
+              value = true
+            }
+          }
+        }
+      
         // Every booking made in the last 24h (any status). Used to spot a
         // customer who has since made a newer booking with the same email
         // (compared in memory: where= can't |to_lower a db column).
