@@ -708,11 +708,20 @@ font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);min
       var st = sydToEpoch(d, s), en = sydToEpoch(d, e);
       if (en <= st) msgs.push("End time is before the start time.");
       var now = Date.now();
+      // Rooms with the same room_group are one physical room shared by two venues
+      // (Hornsby Level 2 and Level 4), so they clash with each other too.
+      var grp = Number((byId(S.data.rooms, room) || {}).room_group || 0);
+      var sameRoom = function (id) {
+        id = Number(id || 0);
+        if (id === room) return true;
+        return grp > 0 && Number((byId(S.data.rooms, id) || {}).room_group || 0) === grp;
+      };
       S.data.bookings.forEach(function (o) {
-        if (Number(o.id) === Number(b.id) || Number(o.party_room_id) !== room || !o.start_ts || !o.end_ts) return;
+        if (Number(o.id) === Number(b.id) || !sameRoom(o.party_room_id) || !o.start_ts || !o.end_ts) return;
         var live = ACTIVE[o.status] || o.status === "pending_payment" || (o.status === "hold" && Number(o.hold_expires_at_ts) > now);
         if (live && o.start_ts < en && o.end_ts > st) {
-          msgs.push("Clashes with #" + o.id + " " + (o.customer_name || "") + " (" + timeRange(o) + ", " + ((STATUS[o.status] || {}).label || o.status) + ").");
+          var where = Number(o.location_id) !== Number(getVal("location_id")) ? " at " + locName(o.location_id) : "";
+          msgs.push("Clashes with #" + o.id + " " + (o.customer_name || "") + where + " (" + timeRange(o) + ", " + ((STATUS[o.status] || {}).label || o.status) + ").");
         }
       });
     }

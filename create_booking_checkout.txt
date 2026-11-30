@@ -59,8 +59,27 @@ function create_booking_checkout {
       
         conditional {
           if ($Booking.party_room_id > 0) {
+            // Rooms with the same room_group are one physical room shared by two venues
+            // (Hornsby Level 2 and Level 4), so a booking in any of them blocks the others.
+            var $room_group_key {
+              value = `$LockedRoom.room_group|first_notnull:0|to_int`
+            }
+
+            db.query party_rooms {
+              where = $db.party_rooms.room_group == $room_group_key && $db.party_rooms.room_group > 0
+              return = {type: "list"}
+            } as $group_rooms
+
+            array.map ($group_rooms) {
+              by = $this.id
+            } as $group_room_ids
+
+            array.push $group_room_ids {
+              value = $Booking.party_room_id
+            }
+
             db.query bookings {
-              where = $db.bookings.id != $Booking.id && $db.bookings.location_id == $Booking.location_id && $db.bookings.party_room_id == $Booking.party_room_id && $db.bookings.start_ts < $Booking.end_ts && $db.bookings.end_ts > $Booking.start_ts && ($db.bookings.status == "pending_payment" || $db.bookings.status == "deposit_paid" || $db.bookings.status == "paid" || $db.bookings.status == "confirmed" || ($db.bookings.status == "hold" && $db.bookings.hold_expires_at_ts > $now_ts))
+              where = $db.bookings.id != $Booking.id && $db.bookings.party_room_id in $group_room_ids && $db.bookings.start_ts < $Booking.end_ts && $db.bookings.end_ts > $Booking.start_ts && ($db.bookings.status == "pending_payment" || $db.bookings.status == "deposit_paid" || $db.bookings.status == "paid" || $db.bookings.status == "confirmed" || ($db.bookings.status == "hold" && $db.bookings.hold_expires_at_ts > $now_ts))
               return = {type: "list"}
             } as $Conflicts
           

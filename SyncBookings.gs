@@ -69,8 +69,12 @@ const ROOM_MAP = {
   4: "Town Hall Max",
   5: "Burwood",
   6: "Hurstville",
-  7: "Hornsby Level 4",
-  8: "KOKO & Cityheroes Hornsby Level 2"
+  // Hornsby: both venues (Level 4 id 5, Level 2 id 11) share the two party
+  // rooms on Level 2. Same name = same physical room (Xano room_group).
+  7: "Party Room 2 (Level 2)",   // booked from Hornsby Level 4
+  8: "Party Room 1 (Level 2)",   // booked from KOKO & Cityheroes Hornsby Level 2
+  9: "Party Room 2 (Level 2)",   // booked from KOKO & Cityheroes Hornsby Level 2
+  10: "Party Room 1 (Level 2)"   // booked from Hornsby Level 4
 };
 
 // Matches Xano "packages" table (id -> name)
