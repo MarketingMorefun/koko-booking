@@ -30,7 +30,7 @@
   const count = new Intl.NumberFormat('en-AU');
   const money = cents => amount.format(cents / 100);
 
-  // The booking supplies contact details. Venue notes also cover legacy address data.
+  // The booking supplies the address and phone. Travel notes are maintained here.
   const venues = {
     1: {
       slug: 'townhall-614',
@@ -46,7 +46,6 @@
     },
     4: {
       slug: 'hurstville',
-      address: 'Shop G03/288 Forest Rd, Hurstville NSW 2220',
       arrival: 'Find us on Forest Road.',
       transport: 'Hurstville Station is a short walk from the arcade.'
     },
@@ -308,6 +307,7 @@
     #koko-booking-details .kbd-balance { border-top: 1px solid var(--kbd-border); font-weight: 750; }
     #koko-booking-details .kbd-muted { color: var(--kbd-muted); font-size: .875rem; }
     #koko-booking-details .kbd-visit-note { font-weight: 600; }
+    #koko-booking-details .kbd-venue-guide { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; }
     #koko-booking-details .kbd-reveal { margin-top: .55rem; border-top: 1px solid var(--kbd-border); }
     #koko-booking-details .kbd-reveal summary {
       display: flex; justify-content: space-between; align-items: center; gap: .55rem;
@@ -663,13 +663,16 @@
     return actions;
   }
 
+  function guestCount(qty) {
+    return count.format(qty) + (qty === 1 ? ' guest' : ' guests');
+  }
+
   function showPackage(booking) {
     const section = node('section', 'kbd-card');
     const header = node('header', 'kbd-package-head');
     const title = node('div', 'kbd-package-title');
     title.append(node('p', 'kbd-muted', 'Your package'), node('h2', '', booking.package.name));
-    const guests = count.format(booking.guests) + (booking.guests === 1 ? ' guest' : ' guests');
-    header.append(title, node('span', 'kbd-badge', guests));
+    header.append(title, node('span', 'kbd-badge', guestCount(booking.guests)));
     section.append(header);
     const features = node('ul', 'kbd-features');
     for (const [key, label, unit, note] of packageFeatures) {
@@ -681,10 +684,12 @@
     }
     if (features.childElementCount) section.append(features);
     if (booking.addons.length) {
-      const addons = booking.addons.map(addon => [
-        count.format(addon.qty) + ' × ' + addon.name + (addon.option_label ? ' · ' + addon.option_label : ''),
-        money(addon.line_total_cents)
-      ]);
+      const addons = booking.addons.map(addon => {
+        const label = /^\s*60\s+min(?:ute)?s?\s+party\s+room\s*$/i.test(addon.name)
+          ? 'Extra 60 mins party room · ' + guestCount(addon.qty)
+          : count.format(addon.qty) + ' × ' + addon.name;
+        return [label + (addon.option_label ? ' · ' + addon.option_label : ''), money(addon.line_total_cents)];
+      });
       section.append(disclosure('Add-ons · ' + money(booking.payment.addons_cents), rows('kbd-ledger', addons)));
     }
     return section;
@@ -701,7 +706,7 @@
     if (venue) {
       details.push(node('p', 'kbd-muted', venue.arrival), rows('kbd-fields', [
         ['Public transport', venue.transport], ['Parking', venue.parking]
-      ]), link('Venue guide', '/locations/' + venue.slug, 'kbd-muted'));
+      ]), link('Venue guide', '/locations/' + venue.slug, 'kbd-muted kbd-venue-guide'));
     }
     section.append(disclosure(venue?.parking ? 'Address, times & parking' : 'Address & times', ...details));
     const contact = venueContact(booking.location, venue);
@@ -848,10 +853,6 @@
     const isBirthday = booking.type === 'birthday_party';
     const cancelled = booking.status === 'cancelled';
     const venue = venues[booking.location.id];
-    // Use the confirmed shop number for old Forest Road records across the card, maps and calendars.
-    if (venue?.address && (!booking.location.address || /\bG0[35]\b.*\b288\s+Forest\b/i.test(booking.location.address))) {
-      booking.location.address = venue.address;
-    }
     const name = venueName(booking.location, venue);
     if (cancelled) {
       heading(panel, booking);
