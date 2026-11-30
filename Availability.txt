@@ -115,20 +115,20 @@ query Availability verb=POST {
         var $room_group_key {
           value = `$matched_room.room_group|first_notnull:0|to_int`
         }
-
+      
         db.query party_rooms {
           where = $db.party_rooms.room_group == $room_group_key && $db.party_rooms.room_group > 0
           return = {type: "list"}
         } as $group_rooms
-
+      
         array.map ($group_rooms) {
           by = $this.id
         } as $group_room_ids
-
+      
         array.push $group_room_ids {
           value = $matched_room.id
         }
-
+      
         var $slots {
           value = []
         }
@@ -212,6 +212,16 @@ query Availability verb=POST {
         }
       }
     }
+
+    // Show rooms in name order (Party Room 1 before Party Room 2), not in the
+    // order their rows were created. Stable, so each room's slots stay in time order.
+    api.lambda {
+      code = """
+          const n = s => String((s && s.name) || '');
+          return ($var.room_slots || []).slice().sort((a, b) => n(a).localeCompare(n(b), 'en', {numeric: true}));
+        """
+      timeout = 5
+    } as $sorted_room_slots
   }
 
   response = {
@@ -219,6 +229,6 @@ query Availability verb=POST {
     date              : $date_raw
     guests            : $guests_int
     available_packages: $available_packages
-    room_slots        : $room_slots
+    room_slots        : $sorted_room_slots
   }
 }
