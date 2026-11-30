@@ -21,14 +21,68 @@ query BookingDetails verb=POST {
       error = "Not found"
     }
   
-    db.query bookings {
-      where = $db.bookings.details_token == $token
-      return = {type: "single"}
-    } as $Booking
+    // Three fixed demo links for staff to preview the page. They return a made-up booking
+    // built here, so nothing is stored and no email, SMS or calendar entry is ever made.
+    api.lambda {
+      code = """
+          const t = $var.token;
+          const DAY = 86400000;
+          // Next given weekday at least 7 days ahead, at hourUtc (04:00 UTC = 3pm in summer).
+          const ahead = (weekday, hourUtc) => {
+            const d = new Date(Date.now() + 7 * DAY);
+            d.setUTCHours(hourUtc, 0, 0, 0);
+            while (d.getUTCDay() !== weekday) d.setTime(d.getTime() + DAY);
+            return d.getTime();
+          };
+          if (t === 'KOKO-DEMO-BIRTHDAY-PARTY') {
+            const start = ahead(6, 4);
+            return {id: 1234, booking_type: 'birthday_party', status: 'deposit_paid', customer_name: 'Sarah Lee',
+              birthday_child_name: 'Mia', location_id: 4, package_id: 1, party_room_id: 0, guests: 10,
+              start_ts: start, end_ts: start + 2 * 3600000,
+              addons_json: [{addon_name: '60 mins Party Room', qty: 10, option_label: '', line_total_cents: 5000}],
+              package_total_cents: 32000, addons_total_cents: 5000, grand_total_cents: 37000,
+              discount_cents: 3000, discount_reason: 'repeat_customer', deposit_paid_cents: 5000,
+              surcharge_cents: 150, balance_due_cents: 29000, checkout_payment_type: 'deposit'};
+          }
+          if (t === 'KOKO-DEMO-GROUP-VISIT-01') {
+            const start = ahead(5, 0);
+            return {id: 1235, booking_type: 'group_booking', status: 'paid', customer_name: 'Sample Primary School',
+              birthday_child_name: '', location_id: 1, package_id: 2, party_room_id: 0, guests: 20,
+              start_ts: start, end_ts: start + 3600000, addons_json: [],
+              package_total_cents: 60000, addons_total_cents: 0, grand_total_cents: 60000,
+              discount_cents: 0, discount_reason: '', deposit_paid_cents: 60000,
+              surcharge_cents: 1080, balance_due_cents: 0, checkout_payment_type: 'full'};
+          }
+          if (t === 'KOKO-DEMO-CANCELLED-0001') {
+            const start = ahead(0, 3);
+            return {id: 1236, booking_type: 'birthday_party', status: 'cancelled', customer_name: 'Sarah Lee',
+              birthday_child_name: 'Mia', location_id: 3, package_id: 1, party_room_id: 0, guests: 12,
+              start_ts: start, end_ts: start + 2 * 3600000, addons_json: [],
+              package_total_cents: 38400, addons_total_cents: 0, grand_total_cents: 38400,
+              discount_cents: 0, discount_reason: '', deposit_paid_cents: 5000,
+              surcharge_cents: 150, balance_due_cents: 33400, checkout_payment_type: 'deposit'};
+          }
+          return null;
+        """
+      timeout = 5
+    } as $Demo
   
-    precondition ($Booking != null && ($Booking.status == "deposit_paid" || $Booking.status == "paid" || $Booking.status == "confirmed" || $Booking.status == "cancelled" || $Booking.status == "refunded")) {
-      error_type = "notfound"
-      error = "Not found"
+    var $Booking {
+      value = $Demo
+    }
+  
+    conditional {
+      if ($Demo == null) {
+        db.query bookings {
+          where = $db.bookings.details_token == $token
+          return = {type: "single"}
+        } as $Booking
+      
+        precondition ($Booking != null && ($Booking.status == "deposit_paid" || $Booking.status == "paid" || $Booking.status == "confirmed" || $Booking.status == "cancelled" || $Booking.status == "refunded")) {
+          error_type = "notfound"
+          error = "Not found"
+        }
+      }
     }
   
     db.get Locations {
