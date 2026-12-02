@@ -1,0 +1,2 @@
+# Plain store PINs: keep out of git (dist/ only ships hashes)
+data/pins.json

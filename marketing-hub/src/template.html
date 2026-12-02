@@ -1,0 +1,1081 @@
+<title>Morefun Marketing Hub</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: white page, gold accents from the Morefun logo; KOKO yellow and CityHeroes blue mark each brand. */
+:root {
+  --bg: #ffffff;
+  --surface: #fbf6ef;
+  --ink: #221d16;
+  --muted: #7b6a58;
+  --line: #ece2d4;
+  --gold: #d89060;
+  --gold-soft: #fcf1e6;
+  --on-gold: #221d16;
+  --accent: #9c5a2c;
+  --accent-soft: #f6e6d6;
+  --on-accent: #ffffff;
+  --koko: #f5d949;
+  --on-koko: #221d16;
+  --ch: #003da0;
+  --on-ch: #ffffff;
+  --danger: #c2311f;
+  --danger-soft: #fde8e4;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Space Grotesk", "Inter", system-ui, sans-serif;
+}
+.mf-dark { display: none !important; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17120d; --surface: #221b14; --ink: #f6efe6; --muted: #b5a593; --line: #3a2f24;
+    --gold: #e0a070; --gold-soft: #2c2218; --on-gold: #17120d; --accent: #e3a06e; --accent-soft: #3a2a1c; --on-accent: #17120d;
+    --koko: #f5d949; --on-koko: #221d16; --ch: #2f63c8; --on-ch: #ffffff; --danger: #ff8a78; --danger-soft: #3d1c19;
+    color-scheme: dark;
+  }
+  :root:not([data-theme="light"]) .mf-light { display: none !important; }
+  :root:not([data-theme="light"]) .mf-dark { display: block !important; }
+}
+:root[data-theme="dark"] {
+  --bg: #17120d; --surface: #221b14; --ink: #f6efe6; --muted: #b5a593; --line: #3a2f24;
+  --gold: #e0a070; --gold-soft: #2c2218; --on-gold: #17120d; --accent: #e3a06e; --accent-soft: #3a2a1c; --on-accent: #17120d;
+  --koko: #f5d949; --on-koko: #221d16; --ch: #2f63c8; --on-ch: #ffffff; --danger: #ff8a78; --danger-soft: #3d1c19;
+  color-scheme: dark;
+}
+:root[data-theme="dark"] .mf-light { display: none !important; }
+:root[data-theme="dark"] .mf-dark { display: block !important; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.2; margin: 0; text-wrap: balance; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.wrap { max-width: 780px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* Login */
+.login { display: grid; place-items: center; padding-block: 48px; }
+.login-card { width: 100%; max-width: 420px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--bg); }
+.login-top { background: var(--gold-soft); color: var(--ink); border-bottom: 3px solid var(--gold); padding: 24px; display: grid; gap: 6px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-head); font-weight: 700; font-size: 1.15rem; }
+.logo-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--gold); display: grid; place-items: center; color: var(--on-gold); font-size: .95rem; }
+.login-top p { margin: 0; opacity: .85; font-size: .9rem; }
+.login form { padding: 24px; display: grid; gap: 14px; }
+label.field, .field { display: grid; gap: 6px; font-weight: 600; font-size: .85rem; }
+.field input, .field select, .field textarea, .inline-input { width: 100%; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); font-weight: 400; font-size: 1rem; }
+.field input:focus, .field select:focus, .field textarea:focus, .inline-input:focus { border-color: var(--accent); outline: none; }
+.hint { color: var(--muted); font-weight: 400; font-size: .8rem; }
+.error { color: var(--danger); font-size: .875rem; margin: 0; min-height: 1.3em; }
+.btn { border: 0; border-radius: 10px; padding: 11px 16px; font-weight: 600; background: var(--accent); color: var(--on-accent); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn-yellow { background: var(--gold); color: var(--on-gold); }
+.btn-ghost { background: transparent; color: inherit; border: 1.5px solid currentColor; padding: 7px 12px; font-size: .85rem; }
+.btn-sm { padding: 6px 12px; font-size: .85rem; border-radius: 8px; }
+.btn-line { background: var(--bg); color: var(--ink); border: 1.5px solid var(--line); }
+.btn-line:hover { border-color: var(--accent); }
+.link-btn { background: none; border: 0; color: var(--accent); font-weight: 600; padding: 0; font-size: .85rem; }
+
+/* App bar */
+.bar { background: var(--bg); color: var(--ink); border-bottom: 3px solid var(--gold); }
+.bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px; flex-wrap: wrap; }
+.bar-store { display: grid; gap: 2px; }
+.bar-store small { opacity: .8; font-size: .8rem; }
+.bar-store b { font-family: var(--font-head); font-size: 1.25rem; }
+.brand-tag { display: inline-block; margin-left: 8px; background: var(--gold); color: var(--on-gold); font-family: var(--font-body); font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; vertical-align: middle; letter-spacing: .03em; }
+.bar-right { display: flex; align-items: center; gap: 10px; font-size: .85rem; }
+
+main.wrap { padding-block: 16px 56px; display: grid; gap: 22px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 6px; margin-right: 10px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.tab[aria-selected="true"] { color: var(--ink); border-color: var(--gold); }
+.tab .count { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 99px; background: var(--danger); color: var(--bg); font-size: .72rem; text-align: center; }
+
+/* Day navigator + progress */
+.day { display: grid; gap: 14px; }
+.day-nav { display: flex; align-items: center; gap: 8px; }
+.day-nav h1 { font-size: 1.5rem; flex: 1; min-width: 0; }
+.day-nav h1 small { display: block; font-family: var(--font-body); font-weight: 500; font-size: .85rem; color: var(--muted); }
+.nav-btn { width: 38px; height: 38px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); font-size: 1.1rem; line-height: 1; }
+.today-btn { border: 1.5px solid var(--line); background: var(--bg); border-radius: 10px; padding: 7px 12px; font-weight: 600; font-size: .85rem; }
+.progress { background: var(--gold-soft); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; }
+.progress-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+.track { height: 10px; border-radius: 99px; background: var(--bg); overflow: hidden; }
+.fill { height: 100%; background: var(--gold); transition: width .3s; }
+.store-card .track { background: var(--surface); }
+
+.section { display: grid; gap: 10px; }
+.section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.section-title h2 { font-size: 1.05rem; }
+.section-title span { color: var(--muted); font-size: .85rem; }
+.list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.list > li + li { border-top: 1px solid var(--line); }
+.empty { color: var(--muted); padding: 18px 16px; margin: 0; }
+
+/* Checklist item */
+.item { display: grid; grid-template-columns: 26px 1fr; gap: 12px; padding: 14px 16px; align-items: start; }
+.item.done { background: var(--surface); }
+.item.late { box-shadow: inset 4px 0 0 var(--danger); }
+.check { appearance: none; width: 24px; height: 24px; margin: 2px 0 0; border: 2px solid var(--accent); border-radius: 7px; display: grid; place-items: center; background: var(--bg); cursor: pointer; }
+.check::after { content: ""; width: 6px; height: 11px; border: solid var(--on-accent); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translate(-1px, -1px); opacity: 0; }
+.check:checked { background: var(--accent); }
+.check:checked::after { opacity: 1; }
+.ring { width: 24px; height: 24px; margin-top: 2px; border-radius: 50%; border: 2px solid var(--accent); display: grid; place-items: center; font-size: .8rem; font-weight: 700; color: var(--on-accent); }
+.ring.ok { background: var(--accent); }
+.ring.warn { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+.ring.bad { background: var(--danger); border-color: var(--danger); color: var(--bg); }
+.item-body { min-width: 0; display: grid; gap: 5px; }
+.item-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.chip { font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); }
+.brand { display: inline-block; font-size: .74rem; font-weight: 700; padding: 2px 9px; border-radius: 6px; letter-spacing: .02em; vertical-align: middle; font-family: var(--font-body); }
+.b-koko { background: var(--koko); color: var(--on-koko); }
+.b-ch { background: var(--ch); color: var(--on-ch); }
+.b-other { background: var(--accent-soft); color: var(--ink); }
+.st-koko { box-shadow: inset 5px 0 0 var(--koko); }
+.st-ch { box-shadow: inset 5px 0 0 var(--ch); }
+.mf-logo { height: 22px; width: auto; display: block; }
+.login-top .mf-logo { height: 30px; }
+.logos { display: inline-flex; align-items: center; gap: 12px; background: #ffffff; border: 1px solid var(--line); border-radius: 10px; padding: 5px 12px; }
+.logos img { display: block; width: auto; }
+.lg-koko { height: 38px; }
+.lg-ch { height: 18px; }
+.lg-text { font-weight: 700; color: #221d16; font-size: .85rem; }
+.bar-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.due { font-size: .78rem; font-weight: 600; color: var(--muted); }
+.due.today { color: var(--ink); }
+.due.late { color: var(--danger); }
+.time { font-weight: 600; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.item-title { background: none; border: 0; padding: 0; text-align: left; font-weight: 600; font-size: 1rem; display: flex; gap: 6px; align-items: baseline; }
+.item-title .caret { color: var(--muted); font-size: .7rem; transition: transform .15s; }
+.item-title[aria-expanded="true"] .caret { transform: rotate(90deg); }
+.item.done .item-title > span:first-child { color: var(--muted); }
+.item.done.plain .item-title > span:first-child { text-decoration: line-through; }
+.meta { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 2px; }
+.pill { display: inline-flex; align-items: center; gap: 4px; font-size: .8rem; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: var(--accent); color: var(--on-accent); }
+.pill.warn { background: var(--gold); color: var(--on-gold); }
+.pill.bad { background: var(--danger); color: var(--bg); }
+.pill.soft { background: var(--accent-soft); color: var(--accent); }
+.byline { color: var(--muted); font-size: .8rem; }
+.lines { display: grid; gap: 6px; margin: 2px 0; }
+.line { display: flex; gap: 10px; align-items: center; font-size: .92rem; }
+.line .check { width: 20px; height: 20px; margin: 0; border-radius: 6px; }
+.line .check::after { width: 5px; height: 9px; }
+.details { display: grid; gap: 10px; margin-top: 6px; padding: 12px; border-radius: 10px; background: var(--surface); font-size: .9rem; }
+.item.done .details { background: var(--bg); }
+.details p { margin: 0; white-space: pre-wrap; }
+.details h3 { font-family: var(--font-body); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.details dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+.details dt { color: var(--muted); }
+.details dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.details ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+.details a { color: var(--accent); font-weight: 600; overflow-wrap: anywhere; }
+.inline-form { display: flex; gap: 6px; }
+.inline-form .inline-input { padding: 7px 10px; font-size: .9rem; }
+.inline-form .btn { white-space: nowrap; flex-shrink: 0; }
+.inline-form textarea.inline-input { min-height: 38px; }
+
+/* Rows (records, coming up) */
+.row { padding: 12px 16px; display: grid; grid-template-columns: 74px 1fr; gap: 12px; align-items: start; }
+.row-date { font-weight: 700; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); font-variant-numeric: tabular-nums; padding-top: 3px; }
+.row-main { min-width: 0; display: grid; gap: 4px; }
+
+.notice { border-radius: 10px; padding: 10px 14px; background: var(--gold-soft); font-size: .875rem; margin: 0; }
+
+/* Marketing */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.store-card { text-align: left; border: 1.5px solid var(--line); background: var(--bg); border-radius: 12px; padding: 14px; display: grid; gap: 8px; }
+.store-card:hover { border-color: var(--accent); }
+.store-card b { font-family: var(--font-head); font-size: 1.05rem; }
+.store-card .count { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; }
+.store-card .flag { color: var(--danger); font-weight: 600; font-size: .8rem; }
+.store-card.complete { background: var(--accent-soft); border-color: transparent; }
+.form { border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 14px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.picks { display: grid; gap: 8px; }
+.pick-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pick-group b { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); min-width: 92px; }
+.pick { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); border-radius: 99px; padding: 5px 12px; font-size: .85rem; font-weight: 500; cursor: pointer; position: relative; }
+.pick:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.pick input { position: absolute; opacity: 0; pointer-events: none; }
+.quick { display: flex; gap: 6px; flex-wrap: wrap; }
+.task-row { padding: 12px 16px; display: grid; gap: 6px; }
+.task-top { display: flex; gap: 12px; justify-content: space-between; align-items: start; }
+.task-top > div { min-width: 0; display: grid; gap: 4px; }
+.unit-status { display: flex; flex-wrap: wrap; gap: 4px; }
+.unit-status span { font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: var(--surface); color: var(--muted); }
+.unit-status span.ok { background: var(--accent-soft); color: var(--accent); }
+.unit-status span.bad { background: var(--danger-soft); color: var(--danger); }
+.sync-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.sync-bar > div { display: grid; gap: 2px; }
+.sync-errors .empty { padding: 10px 16px; }
+.del { background: none; border: 1.5px solid var(--line); border-radius: 8px; padding: 5px 10px; font-size: .8rem; font-weight: 600; color: var(--danger); flex-shrink: 0; }
+.del.confirm { background: var(--danger); color: var(--bg); border-color: var(--danger); }
+@media (max-width: 560px) {
+  .two { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 1fr; gap: 2px; }
+  .day-nav h1 { font-size: 1.25rem; }
+  .pick-group b { min-width: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div id="app"></div>
+
+<script>
+(() => {
+"use strict";
+const hubData = /*__DATA__*/;
+const PIN_HASHES = /*__PINS__*/;
+const MARKETING = "MARKETING";
+
+const { events, stores } = hubData;
+const storeKeys = Object.keys(stores).sort((a, b) => stores[a].label.localeCompare(stores[b].label));
+const $app = document.getElementById("app");
+const brandOrder = ["KOKO", "Cityheroes", "Joystick", "Gangnam", "KOBE", "Century Bar", "Capsule Hotel"];
+
+/* ---------- units: one login per store + brand ---------- */
+const units = storeKeys.map(k => ({ id: k, store: k, brands: stores[k].brands, safe: safeKey(k), label: stores[k].label, short: stores[k].label }));
+const unitById = Object.fromEntries(units.map(u => [u.id, u]));
+const brands = [...new Set(units.flatMap(u => u.brands))].sort((a, b) => brandOrder.indexOf(a) - brandOrder.indexOf(b));
+function brandCls(b) { return b === "KOKO" ? "b-koko" : b === "Cityheroes" ? "b-ch" : "b-other"; }
+function brandTag(b) { return b ? '<span class="brand ' + brandCls(b) + '">' + esc(b) + "</span>" : ""; }
+function stripe(it) { const b = itemBrand(it); return b === "KOKO" ? " st-koko" : b === "Cityheroes" ? " st-ch" : ""; }
+const LOGOS = /*__LOGOS__*/;
+function brandLogos(bs) { return '<span class="logos">' + bs.map(b => b === "KOKO" ? '<img src="' + LOGOS.koko + '" alt="KOKO Amusement" class="lg-koko">' : b === "Cityheroes" ? '<img src="' + LOGOS.ch + '" alt="CityHeroes Billiards" class="lg-ch">' : '<span class="lg-text">' + esc(b) + "</span>").join("") + "</span>"; }
+function itemBrand(it) { return it.task ? it.task.brand || "" : it.event ? it.event.brand || "" : ""; }
+
+/* ---------- helpers ---------- */
+function esc(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function hash(str) { // cyrb53: a light gate between stores, not real security
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+function safeKey(s) { return String(s).replace(/[^A-Za-z0-9_-]/g, "-"); }
+const sydFmt = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", year: "numeric", month: "2-digit", day: "2-digit" });
+function sydneyDay(d = new Date()) { const p = Object.fromEntries(sydFmt.formatToParts(d).map(x => [x.type, x.value])); return p.year + "-" + p.month + "-" + p.day; }
+function addDays(day, n) { const d = new Date(day + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function fmtDay(day, opts) { return new Intl.DateTimeFormat("en-AU", { ...opts, timeZone: "UTC" }).format(new Date(day + "T00:00:00Z")); }
+function short(day) { return fmtDay(day, { day: "numeric", month: "short" }); }
+function timeLabel(v) { if (!v) return ""; const [h, m] = String(v).split(":").map(Number); if (!Number.isInteger(h)) return v; return (h % 12 || 12) + ":" + String(m || 0).padStart(2, "0") + (h < 12 ? " am" : " pm"); }
+function clock(iso) { try { return new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(iso)); } catch { return ""; } }
+function lsGet(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
+function lsSet(key, v) { try { v == null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(v)); } catch {} }
+function safeUrl(u) { return typeof u === "string" && /^https:\/\/\S+$/.test(u.trim()) ? u.trim() : ""; }
+function isObj(v) { return v && typeof v === "object" && !Array.isArray(v); }
+function deepMerge(a, b) {
+  if (!isObj(a) || !isObj(b)) return b;
+  const out = { ...a };
+  for (const [k, v] of Object.entries(b)) out[k] = isObj(v) && isObj(a[k]) ? deepMerge(a[k], v) : v;
+  return out;
+}
+function linkHtml(url, label) { const u = safeUrl(url); return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(label || u.replace(/^https:\/\/(www\.)?/, "")) + " ↗</a>" : ""; }
+
+function eventMatchesUnit(e, u) {
+  if (e.stores.includes(u.store)) return true;
+  const eb = e.applicableBrands || [e.brand];
+  return e.stores.includes("ALL") && u.brands.some(b => eb.includes(b));
+}
+
+/* ---------- state ---------- */
+const today = sydneyDay();
+const state = {
+  session: lsGet("mf-hub-session3"),   // { who: unitId | MARKETING, name }
+  day: today,
+  tab: "today",
+  focus: null,                         // marketing drill-down unit id
+  open: new Set(),
+  dbStatus: "loading",
+  canEditTasks: false,
+  confirmDelete: null,
+  sync: { running: false, errors: {}, note: "", done: 0, total: 0 },
+  kind: "task"
+};
+const cache = new Map();               // "coll/id" -> data (db snapshots + optimistic writes)
+let db = null, user = null, unsubDays = null, slowTimer = null;
+function tasks() {
+  const out = [];
+  for (const [p, v] of cache) if (p.startsWith("tasks/") && v && typeof v.title === "string" && typeof v.start === "string" && Array.isArray(v.units)) out.push({ id: p.slice(6), ...v });
+  return out;
+}
+function docData(coll, id) { return cache.get(coll + "/" + id) || null; }
+
+/* ---------- items ---------- */
+const chipLabel = { campaign: "Campaign", visit: "Influencer", booking: "Booking", reminder: "Reminder", task: "Task", delivery: "Delivery", pickup: "Pickup" };
+const kindOrder = { reminder: 0, task: 1, delivery: 2, pickup: 3, campaign: 4, visit: 5, booking: 6 };
+
+function syncedVisits(u) {
+  const d = docData("inf", u.safe);
+  if (!d || !Array.isArray(d.rows)) return null;
+  return d.rows.filter(r => r && typeof r.name === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.date || "")).map(r => ({
+    id: "d-" + (r.deal || r.name + r.date), type: "visit", brand: r.brand || u.brands[0], title: r.name, stores: [u.store], date: r.date, time: r.time || null,
+    state: "scheduled", platform: r.platform || "", summary: "Confirmed in the store's influencer sheet.",
+    tasks: ["Brief the on-duty team before the creator arrives.", "Prepare the package listed below and check the store brief for filming requirements."],
+    source: { label: "Open store influencer sheet", url: (hubData.storeLinks || {})[u.store] || "" },
+    inf: { package: r.package || "", links: Array.isArray(r.links) ? r.links : [], contact: r.contact || "", note: r.note || "", deal: r.deal || "" },
+    sheetPosts: Array.isArray(r.posts) ? r.posts : []
+  }));
+}
+function visitsFor(u) {
+  const out = [];
+  const synced = syncedVisits(u);
+  const syncedDeals = new Set((synced || []).map(e => e.inf.deal).filter(Boolean));
+  const oidOf = e => e.inf && e.inf.deal ? "d-" + e.inf.deal : e.id;
+  for (const e of events) {
+    if (!(e.type === "visit" || e.type === "booking") || !e.date || !eventMatchesUnit(e, u)) continue;
+    if (synced && e.type === "visit" && ((e.inf && syncedDeals.has(e.inf.deal)) || e.date >= today)) continue; // the sheet is the source for upcoming visits
+    out.push({ key: e.id, oid: oidOf(e), chip: e.type, kind: "outcome", title: e.title, time: e.time, date: e.date, event: e, store: "outcome" });
+  }
+  for (const e of synced || []) out.push({ key: e.id, oid: oidOf(e), chip: "visit", kind: "outcome", title: e.title, time: e.time, date: e.date, event: e, store: "outcome" });
+  for (const t of tasks()) if (t.kind === "visit" && t.units.includes(u.id))
+    out.push({ key: "t-" + t.id, oid: "t-" + t.id + "-" + u.safe, chip: "visit", kind: "outcome", title: t.title, time: t.time, date: t.start, task: t, store: "outcome" });
+  return out;
+}
+function datedItems(u, day) {
+  const out = [];
+  for (const e of events) {
+    if (!eventMatchesUnit(e, u)) continue;
+    if (e.type === "campaign") {
+      if (e.date === day) out.push({ key: e.id + "-start", chip: "campaign", kind: e.equipment && e.equipment.length ? "delivery" : "check", lines: e.equipment, title: e.title, sub: e.equipment && e.equipment.length ? "Starts today: check the equipment has arrived and set up" : "Starts today: set up materials", event: e, store: "day" });
+      if (e.end && e.end === day && e.end !== e.date) out.push({ key: e.id + "-end", chip: "campaign", kind: "check", title: e.title, sub: "Ends today: take down materials", event: e, store: "day" });
+    } else if (e.type === "reminder" && e.date === day) {
+      out.push({ key: e.id, chip: "reminder", kind: e.kind || "check", title: e.title, event: e, store: "day" });
+    }
+  }
+  for (const v of visitsFor(u)) if (v.date === day) out.push(v);
+  for (const t of tasks()) {
+    if (!t.units.includes(u.id) || t.kind === "visit" || !t.end) continue;
+    if (t.start <= day && day <= t.end) out.push({ key: "t-" + t.id, chip: t.kind, kind: t.kind === "task" ? "check" : t.kind, lines: t.items, title: t.title, sub: "Every day until " + short(t.end), task: t, store: "day" });
+  }
+  return out.sort((a, b) => (a.time || "99").localeCompare(b.time || "99") || kindOrder[a.chip] - kindOrder[b.chip] || a.title.localeCompare(b.title));
+}
+function openItems(u) { // undated reminders + assigned tasks: stay until done
+  const out = [];
+  for (const e of events) if (e.type === "reminder" && !e.date && eventMatchesUnit(e, u))
+    out.push({ key: e.id, chip: e.kind || "reminder", kind: e.kind || "check", title: e.title, event: e, store: "open", start: "0000-00-00" });
+  for (const t of tasks()) if (t.units.includes(u.id) && t.kind !== "visit" && !t.end)
+    out.push({ key: "t-" + t.id, chip: t.kind, kind: t.kind === "task" ? "check" : t.kind, lines: t.items, title: t.title, task: t, store: "open", start: t.start, due: t.due || null });
+  return out;
+}
+function markOf(it, u, day) {
+  if (it.store === "outcome") return docData("outcomes", it.oid);
+  if (it.store === "open") { const d = docData("days", "open_" + u.safe); return d && d.done ? d.done[it.key] || null : null; }
+  const d = docData("days", day + "_" + u.safe); return d && d.done ? d.done[it.key] || null : null;
+}
+function isDone(m) { return !!(m && m.status && m.status !== "partial"); }
+function openVisible(u, day) {
+  return openItems(u).filter(it => {
+    if (it.start > day) return false;
+    const m = markOf(it, u, day);
+    return !isDone(m) || m.day === day;
+  }).sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999") || a.title.localeCompare(b.title));
+}
+function dayStats(u, day) {
+  const dated = datedItems(u, day), open = openVisible(u, day);
+  const all = dated.concat(open);
+  const done = all.filter(it => isDone(markOf(it, u, day))).length;
+  const late = open.filter(it => it.due && it.due < day && !isDone(markOf(it, u, day))).length;
+  const issues = all.filter(it => { const m = markOf(it, u, day); return m && (m.status === "issue" || m.status === "noshow"); }).length;
+  return { dated, open, total: all.length, done, late, issues };
+}
+function lateCount(u) { return openItems(u).filter(it => it.due && it.due < today && !isDone(markOf(it, u, today))).length; }
+
+/* ---------- influencer sheet sync (Google Drive connector, Marketing only) ---------- */
+let mcp = null, infLoaded = false, autoSynced = false;
+function unesc(c) { return c.replace(/&#13;/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\\([\\`*_{}\[\]()#+\-.!|&<>~"'])/g, "$1").trim(); }
+function splitRow(line) {
+  const t = line.trim().replace(/^\|/, "").replace(/\|$/, "");
+  const cells = []; let cur = "";
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] === "\\" && i + 1 < t.length) { cur += t[i] + t[i + 1]; i++; continue; }
+    if (t[i] === "|") { cells.push(cur); cur = ""; continue; }
+    cur += t[i];
+  }
+  cells.push(cur);
+  return cells.map(unesc);
+}
+function parseNewTab(text) {
+  const parts = String(text || "").split(/###\s*Sheet Name:\s*/);
+  for (const part of parts.slice(1)) {
+    const name = part.split("\n")[0].trim().toLowerCase();
+    if (name !== "new") continue;
+    const range = part.match(/Table Range:\s*[A-Z]+\d+:[A-Z]+(\d+)/);
+    const body = part.split(/###\s*Table Columns/)[0];
+    const lines = body.split("\n").filter(l => l.trim().startsWith("|")).map(splitRow)
+      .filter(cells => !cells.every(c => /^:?-*:?$/.test(c)));
+    const hi = lines.findIndex(cells => cells.some(c => c.toLowerCase().replace(/\s/g, "") === "influencername"));
+    if (hi < 0) return { rows: [], partial: false, empty: true };
+    const head = lines[hi].map(c => c.toLowerCase().replace(/[^a-z]/g, ""));
+    const data = lines.slice(hi + 1);
+    const rows = data.map(cells => Object.fromEntries(head.map((h, i) => [h, cells[i] || ""])));
+    const expected = range ? Number(range[1]) - 1 : rows.length;
+    return { rows, partial: rows.length < expected };
+  }
+  return null;
+}
+function col(row, ...names) { for (const n of names) if (row[n]) return row[n]; return ""; }
+function toVisit(row, store) {
+  const when = col(row, "visitdatetime", "visitdate");
+  const m = when.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+  const date = m ? m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0") : "";
+  const time = m && m[4] && !(m[4] === "0" || m[4] === "00") || (m && m[5] && m[5] !== "00") ? m[4].padStart(2, "0") + ":" + m[5] : null;
+  const pkg = col(row, "package");
+  const brandCol = col(row, "brand");
+  const brands = stores[store].brands;
+  const brand = brands.find(b => b.toLowerCase() === brandCol.toLowerCase())
+    || (/^city\s*hero/i.test(pkg) && brands.includes("Cityheroes") ? "Cityheroes" : /^koko/i.test(pkg) && brands.includes("KOKO") ? "KOKO" : brands[0]);
+  const urls = s => (s.match(/https:\/\/\S+/g) || []).map(x => x.replace(/[),.]+$/, ""));
+  const platform = col(row, "platform");
+  return { name: col(row, "influencername"), date, time, package: pkg, brand,
+    platform: platform ? platform.charAt(0) + platform.slice(1).toLowerCase() : "",
+    links: urls(col(row, "accountlink")), contact: col(row, "telephone", "phone"), note: col(row, "note"), deal: col(row, "dealid"),
+    posts: urls([col(row, "postlink", "postlinks"), col(row, "linkofpost"), col(row, "publishedlink")].join(" ")) };
+}
+const syncFix = {
+  server_not_connected: "Add Google Drive in claude.ai Settings → Connectors, then sync again.",
+  needs_reauth: "Reconnect Google Drive in claude.ai Settings → Connectors, then sync again.",
+  selection_required: "Choose which Google Drive account this page should use, then sync again.",
+  not_in_manifest: "Google Drive isn't allowed for this page. Allow it from the page's Permissions menu, then sync again.",
+  approval_required: "Syncing needs your approval to read Google Drive. Press Sync from sheets and choose Allow.",
+  blocked_by_policy: "Your organisation's policy blocks Google Drive for this page.",
+  not_granted: "Syncing isn't available in this view.", capability_disabled: "Syncing isn't available in this view."
+};
+async function readSheet(fileId) {
+  const call = () => mcp.callTool("Google Drive", "read_file_content", { fileId }, { cache: false });
+  let res;
+  try { res = await call(); }
+  catch (e) {
+    if (!(e && e.retryable)) throw e;
+    await new Promise(r => setTimeout(r, Math.min(e.retryAfterMs || 1500 + Math.random() * 1500, 60000)));
+    res = await call();
+  }
+  let p = res && res.payload;
+  if (typeof p === "string") { try { p = JSON.parse(p); } catch { p = { fileContent: p }; } }
+  const text = p && typeof p.fileContent === "string" ? p.fileContent : (res && res.content && res.content[0] && res.content[0].text) || "";
+  return text;
+}
+async function runSync() {
+  if (!mcp || !db || state.sync.running) return;
+  const links = Object.entries(hubData.storeLinks || {}).filter(([k]) => stores[k]);
+  state.sync = { running: true, errors: {}, note: "", done: 0, total: links.length };
+  render();
+  for (const [store, url] of links) {
+    const id = (String(url).match(/\/d\/([A-Za-z0-9_-]+)/) || [])[1];
+    try {
+      if (!id) throw { code: "bad_link", message: "Sheet link is missing" };
+      const parsed = parseNewTab(await readSheet(id));
+      if (!parsed) { state.sync.errors[store] = "No “new” tab found in this store's sheet."; continue; }
+      const rows = parsed.rows.map(r => toVisit(r, store)).filter(r => r.name && r.date);
+      const doc = { store, syncedAt: new Date().toISOString(), by: who(), rows, partial: !!parsed.partial };
+      await db.collection("inf").doc(safeKey(store)).set(doc);
+      cache.set("inf/" + safeKey(store), doc);
+      if (parsed.partial) state.sync.errors[store] = "Only part of the sheet could be read. Check the newest rows.";
+    } catch (e) {
+      const code = e && e.code;
+      if (syncFix[code]) { state.sync.note = syncFix[code]; break; }
+      state.sync.errors[store] = code === "tool_error" ? "Couldn't read the sheet: " + (e.message || "Google Drive reported an error.").slice(0, 160)
+        : code === "server_unavailable" || code === "upstream_error" ? "Google Drive didn't answer. Try again in a minute."
+        : (e && e.message) || "Couldn't sync this sheet.";
+    } finally { state.sync.done++; render(); }
+  }
+  state.sync.running = false;
+  render();
+}
+function lastSynced() {
+  let max = "";
+  for (const [p, v] of cache) if (p.startsWith("inf/") && v && v.syncedAt > max) max = v.syncedAt;
+  return max;
+}
+function maybeAutoSync() {
+  if (autoSynced || !infLoaded || !mcp || !state.session || state.session.who !== MARKETING || !state.canEditTasks) return;
+  autoSynced = true;
+  const last = lastSynced();
+  if (!last || Date.now() - new Date(last).getTime() > 30 * 60 * 1000) runSync();
+}
+function syncBar() {
+  const s = state.sync, last = lastSynced();
+  let h = '<div class="sync-bar"><div><b>Influencer sheets</b><span class="meta">' + (s.running ? "Syncing " + s.done + " of " + s.total + "…" : last ? "Last synced " + esc(clock(last)) : "Not synced yet") + "</span></div>";
+  if (mcp && db && state.canEditTasks) h += '<button class="btn btn-sm" data-act="sync"' + (s.running ? " disabled" : "") + ">Sync from sheets</button>";
+  h += "</div>";
+  if (!mcp && db) h += '<p class="notice">Syncing reads each store\'s Google Sheet. Open the hub in claude.ai with Google Drive connected to sync.</p>';
+  if (s.note) h += '<p class="notice">' + esc(s.note) + "</p>";
+  const errs = Object.entries(s.errors);
+  if (errs.length) h += '<ul class="list sync-errors">' + errs.map(([k, v]) => '<li class="empty"><b>' + esc(stores[k] ? stores[k].label : k) + ":</b> " + esc(v) + "</li>").join("") + "</ul>";
+  return h;
+}
+
+/* ---------- writes ---------- */
+const queues = new Map();
+function queue(path, fn) { const p = (queues.get(path) || Promise.resolve()).then(fn, fn); queues.set(path, p.catch(() => {})); return p; }
+async function patchDoc(coll, id, base, patch) {
+  const path = coll + "/" + id;
+  cache.set(path, deepMerge(cache.get(path) || base, patch));
+  render();
+  if (!db) return;
+  try {
+    await queue(path, async () => {
+      const ref = db.collection(coll).doc(id);
+      const snap = await ref.get();
+      if (snap.exists) await ref.update(patch); else await ref.set(deepMerge(base, patch));
+    });
+  } catch { flash("That change could not be saved. Check your connection and try again."); }
+}
+function who() { const s = state.session; return s.name || (s.who === MARKETING ? "Marketing" : unitById[s.who].label); }
+function writeMark(it, u, day, mark) {
+  if (it.store === "outcome") {
+    const cur = docData("outcomes", it.oid) || {};
+    const next = mark === null ? { status: null, at: null, by: null } : mark;
+    return patchDoc("outcomes", it.oid, { unit: u.id, date: it.date, posts: cur.posts || [] }, next);
+  }
+  const id = it.store === "open" ? "open_" + u.safe : day + "_" + u.safe;
+  const base = { date: it.store === "open" ? "open" : day, unit: u.id, done: {} };
+  return patchDoc("days", id, base, { done: { [it.key]: mark } });
+}
+function setStatus(it, u, day, status, extra = {}) {
+  const m = markOf(it, u, day) || {};
+  if (status === null) return writeMark(it, u, day, it.store === "outcome" ? null : { status: null, lines: null, note: m.note || null });
+  return writeMark(it, u, day, { status, at: new Date().toISOString(), by: who(), day: state.day, ...extra });
+}
+
+/* ---------- db ---------- */
+function subscribe() {
+  if (!db) return;
+  if (unsubDays) unsubDays();
+  clearTimeout(slowTimer);
+  if (state.dbStatus !== "live") state.dbStatus = "loading";
+  slowTimer = setTimeout(() => { if (state.dbStatus === "loading") { state.dbStatus = "slow"; render(); } }, 10000);
+  unsubDays = db.collection("days").where("date", "in", [state.day, "open"]).onSnapshot(snap => {
+    for (const d of snap.docs) cache.set("days/" + d.id, d.data());
+    if (!snap.metadata.fromCache) { clearTimeout(slowTimer); state.dbStatus = "live"; }
+    render();
+  }, () => { clearTimeout(slowTimer); state.dbStatus = "slow"; render(); });
+}
+function subscribeCollection(name, onFirst) {
+  let first = true;
+  db.collection(name).onSnapshot(snap => {
+    for (const k of [...cache.keys()]) if (k.startsWith(name + "/")) cache.delete(k);
+    for (const d of snap.docs) cache.set(name + "/" + d.id, d.data());
+    render();
+    if (first && !snap.metadata.fromCache) { first = false; if (onFirst) onFirst(); }
+  }, () => {});
+}
+
+let flashTimer = null;
+function flash(msg) {
+  const el = document.getElementById("flash");
+  if (!el) return;
+  el.textContent = msg; el.hidden = false;
+  clearTimeout(flashTimer); flashTimer = setTimeout(() => { el.hidden = true; }, 5000);
+}
+
+/* ---------- login ---------- */
+function renderLogin(error = "") {
+  const groups = '<optgroup label="Stores">' + units.map(u => '<option value="' + esc(u.id) + '">' + esc(u.label) + "</option>").join("") + "</optgroup>";
+  $app.innerHTML = '<div class="login wrap"><div class="login-card">'
+    + '<div class="login-top"><img class="mf-logo mf-light" src="' + LOGOS.mfDark + '" alt="Morefun"><img class="mf-logo mf-dark" src="' + LOGOS.mf + '" alt="Morefun"><p>Store checklist · Marketing Hub</p></div>'
+    + '<form id="login-form" autocomplete="off">'
+    + '<label class="field">Store<select id="login-unit" required><option value="">Choose your store</option>' + groups
+    + '<optgroup label="Head office"><option value="' + MARKETING + '">Marketing team (all stores)</option></optgroup></select></label>'
+    + '<label class="field">Your name <span class="hint">Shown next to the jobs you complete</span><input id="login-name" maxlength="40" placeholder="e.g. Amy"></label>'
+    + '<label class="field">PIN<input id="login-pin" type="password" inputmode="numeric" maxlength="8" required placeholder="PIN"></label>'
+    + '<p class="error" role="alert">' + esc(error) + "</p>"
+    + '<button class="btn" type="submit">Log in</button></form></div></div>';
+  document.getElementById("login-form").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const w = document.getElementById("login-unit").value;
+    const pin = document.getElementById("login-pin").value.trim();
+    const name = document.getElementById("login-name").value.trim().slice(0, 40);
+    if (!w) return renderLogin("Choose your store.");
+    if (PIN_HASHES[w] !== hash("morefun:" + w + ":" + pin)) return renderLogin("That PIN doesn't match. Ask Marketing for your store's PIN.");
+    state.session = { who: w, name };
+    lsSet("mf-hub-session3", state.session);
+    Object.assign(state, { day: today, tab: w === MARKETING ? "stores" : "today", focus: null });
+    render();
+    maybeAutoSync();
+  });
+}
+
+/* ---------- item rendering ---------- */
+function statusPill(it, m) {
+  if (!m || !m.status) return "";
+  const map = { done: ["Done", ""], came: [it.chip === "booking" ? "Arrived" : "Came", ""], noshow: ["No-show", "bad"], picked: ["Picked up", ""], received: ["All received", ""], issue: ["Problem reported", "bad"], partial: [(Object.values(m.lines || {}).filter(Boolean).length) + " of " + (it.lines || []).length + " received", "warn"] };
+  const [label, tone] = map[m.status] || [m.status, ""];
+  return '<span class="pill ' + tone + '">' + esc(label) + "</span>" + (m.by && m.status !== "partial" ? '<span class="byline">' + esc(m.by) + (m.at ? " · " + esc(clock(m.at)) : "") + "</span>" : "");
+}
+function ringHtml(it, m) {
+  if (!m || !m.status) return '<span class="ring" aria-hidden="true"></span>';
+  if (m.status === "partial") return '<span class="ring warn" aria-hidden="true">…</span>';
+  if (m.status === "noshow" || m.status === "issue") return '<span class="ring bad" aria-hidden="true">!</span>';
+  return '<span class="ring ok" aria-hidden="true">✓</span>';
+}
+function dueHtml(it, day) {
+  if (!it.due) return "";
+  const m = markOf(it, it._u, day);
+  if (isDone(m)) return '<span class="due">Due ' + esc(short(it.due)) + "</span>";
+  if (it.due < day) return '<span class="due late">Overdue · due ' + esc(short(it.due)) + "</span>";
+  if (it.due === day) return '<span class="due today">Due today</span>';
+  return '<span class="due">Due ' + esc(short(it.due)) + "</span>";
+}
+function actionsHtml(it, u, day, m) {
+  const ref = ' data-unit="' + esc(u.id) + '" data-item="' + esc(it._ref) + '"';
+  const done = isDone(m);
+  let h = "";
+  if (it.kind === "delivery" && it.lines && it.lines.length) {
+    const got = (m && m.lines) || {};
+    h += '<div class="lines">' + it.lines.map((ln, i) => '<label class="line"><input type="checkbox" class="check" data-line="' + i + '"' + ref + (got[i] ? " checked" : "") + ">" + esc(ln) + "</label>").join("") + "</div>";
+  }
+  h += '<div class="actions">';
+  if (m && m.status) h += statusPill(it, m);
+  if (!done) {
+    if (it.kind === "outcome") h += '<button class="btn btn-sm" data-status="came"' + ref + ">" + (it.chip === "booking" ? "Arrived" : "Came") + '</button><button class="btn btn-sm btn-line" data-status="noshow"' + ref + ">No-show</button>";
+    if (it.kind === "pickup") h += '<button class="btn btn-sm" data-status="picked"' + ref + ">Picked up</button>";
+    if (it.kind === "delivery") h += '<button class="btn btn-sm" data-status="received"' + ref + '>All received</button><button class="btn btn-sm btn-line" data-status="issue"' + ref + ">Report a problem</button>";
+  } else if (it.kind !== "check") {
+    h += '<button class="link-btn" data-status="undo"' + ref + ">Undo</button>";
+  }
+  return h + "</div>";
+}
+function factsOf(e) {
+  const f = [];
+  if (e.time) f.push(["Time", timeLabel(e.time) + (e.endTime ? " – " + timeLabel(e.endTime) : "")]);
+  if (e.type === "campaign") f.push(["Dates", short(e.date) + (e.end ? " – " + fmtDay(e.end, { day: "numeric", month: "short", year: "numeric" }) : "")]);
+  if (e.type === "visit" || e.type === "booking") f.push(["Date", fmtDay(e.date, { weekday: "short", day: "numeric", month: "short" })]);
+  if (e.room) f.push(["Room", e.room]);
+  if (e.guests != null) f.push(["Guests", e.guests]);
+  if (e.package) f.push(["Package", e.package]);
+  if (e.inf && e.inf.package) f.push(["Package", e.inf.package]);
+  if (e.platform) f.push(["Platform", e.platform]);
+  if (e.inf && e.inf.contact) f.push(["Booking / contact", e.inf.contact]);
+  if (e.inf && e.inf.deal) f.push(["Deal ID", e.inf.deal]);
+  if (e.equipment && e.equipment.length) f.push(["Equipment", e.equipment.join(", ")]);
+  for (const [k, v] of Object.entries(e.facts || {})) f.push([k, v]);
+  return f;
+}
+function sheetPosts(it) { return ((it.event && it.event.sheetPosts) || []).filter(safeUrl); }
+function allPosts(it) {
+  const m = docData("outcomes", it.oid);
+  return sheetPosts(it).map(url => ({ url })).concat((m && Array.isArray(m.posts) ? m.posts : []).filter(p => p && safeUrl(p.url)));
+}
+function postsHtml(it, u) {
+  if (it.kind !== "outcome" || it.chip !== "visit") return "";
+  const m = docData("outcomes", it.oid);
+  const posts = (m && Array.isArray(m.posts) ? m.posts : []).filter(p => p && safeUrl(p.url));
+  const fromSheet = sheetPosts(it);
+  return "<h3>Published posts</h3>"
+    + (fromSheet.length ? "<ul>" + fromSheet.map(url => "<li>" + linkHtml(url) + ' <span class="byline">from the sheet</span></li>').join("") + "</ul>" : "")
+    + (posts.length ? "<ul>" + posts.map((p, i) => "<li>" + linkHtml(p.url) + ' <span class="byline">' + esc((p.by || "") + (p.at ? " · " + clock(p.at) : "")) + '</span> <button class="link-btn" data-unpost="' + i + '" data-unit="' + esc(u.id) + '" data-item="' + esc(it._ref) + '">Remove</button></li>').join("") + "</ul>" : (fromSheet.length ? "" : '<p class="meta">No post link yet. Add it once the creator publishes.</p>'))
+    + '<form class="inline-form" data-postform data-unit="' + esc(u.id) + '" data-item="' + esc(it._ref) + '"><input class="inline-input" name="url" type="url" placeholder="https://www.instagram.com/p/…" aria-label="Post link"><button class="btn btn-sm" type="submit">Add link</button></form>';
+}
+function detailsHtml(it, u, day) {
+  let h = '<div class="details">';
+  const e = it.event, t = it.task;
+  if (e) {
+    if (e.summary) h += "<p>" + esc(e.summary) + "</p>";
+    const f = factsOf(e);
+    if (f.length) h += "<dl>" + f.map(([k, v]) => "<dt>" + esc(k) + "</dt><dd>" + esc(v) + "</dd>").join("") + "</dl>";
+    if (e.inf && e.inf.note) h += "<h3>Note from Marketing</h3><p>" + esc(e.inf.note) + "</p>";
+    if (e.inf && e.inf.links) h += "<h3>Creator account</h3><div>" + e.inf.links.map(l => linkHtml(l)).join("<br>") + "</div>";
+    for (const n of e.notes || []) h += "<h3>" + esc(n.heading) + "</h3><p>" + esc(n.text) + "</p>";
+    if (e.tasks && e.tasks.length) h += "<h3>What the team needs to do</h3><ul>" + e.tasks.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+    if (e.source && safeUrl(e.source.url)) h += "<div>" + linkHtml(e.source.url, e.source.label || "Open source") + "</div>";
+  }
+  if (t) {
+    if (t.message) h += "<p>" + esc(t.message) + "</p>";
+    const f = [];
+    if (t.kind === "visit") { f.push(["Date", fmtDay(t.start, { weekday: "short", day: "numeric", month: "short" })]); if (t.time) f.push(["Time", timeLabel(t.time)]); if (t.package) f.push(["Package", t.package]); }
+    else { f.push(["Show from", short(t.start)]); if (t.due) f.push(["Due", fmtDay(t.due, { weekday: "short", day: "numeric", month: "short" })]); }
+    f.push(["Assigned by", t.by || "Marketing"]);
+    h += "<dl>" + f.map(([k, v]) => "<dt>" + esc(k) + "</dt><dd>" + esc(v) + "</dd>").join("") + "</dl>";
+    if (t.link) h += "<h3>Creator account</h3><div>" + linkHtml(t.link) + "</div>";
+  }
+  h += postsHtml(it, u);
+  if (it.kind === "info") return h + "</div>";
+  const m = markOf(it, u, day);
+  h += '<h3>Note for Marketing</h3><form class="inline-form" data-noteform data-unit="' + esc(u.id) + '" data-item="' + esc(it._ref) + '"><textarea class="inline-input" name="note" rows="1" maxlength="500" placeholder="e.g. Box arrived damaged, creator came 30 min late">' + esc(m && m.note || "") + '</textarea><button class="btn btn-sm btn-line" type="submit">Save</button></form>';
+  return h + "</div>";
+}
+
+const itemRefs = new Map(); // ref -> { it, u, day }
+function itemHtml(it, u, day) {
+  it._u = u;
+  it._ref = u.safe + "::" + it.store + "::" + it.key + "::" + day;
+  itemRefs.set(it._ref, { it, u, day });
+  const m = markOf(it, u, day);
+  const done = isDone(m);
+  const openKey = it._ref;
+  const open = state.open.has(openKey);
+  const late = it.due && it.due < day && !done;
+  const meta = [];
+  if (it.sub) meta.push(it.sub);
+  if (it.event && it.event.type === "booking") meta.push([it.event.package, it.event.guests && it.event.guests + " guests", it.event.room].filter(Boolean).join(" · "));
+  if (it.chip === "visit") meta.push((it.event && it.event.inf && it.event.inf.package) || (it.task && it.task.package) || (it.event && it.event.platform) || "");
+  if (it.task && it.task.kind !== "visit" && it.task.message && !open) meta.push(it.task.message.length > 90 ? it.task.message.slice(0, 90) + "…" : it.task.message);
+  const left = it.kind === "check"
+    ? '<input type="checkbox" class="check" data-toggle-done data-unit="' + esc(u.id) + '" data-item="' + esc(it._ref) + '"' + (done ? " checked" : "") + ' aria-label="Mark ' + esc(it.title) + ' done">'
+    : ringHtml(it, m);
+  return '<li class="item' + (done ? " done" : "") + (it.kind === "check" ? " plain" : "") + (late ? " late" : stripe(it)) + '">' + left
+    + '<div class="item-body"><div class="item-head">' + brandTag(itemBrand(it)) + '<span class="chip">' + chipLabel[it.chip] + "</span>"
+    + (it.time ? '<span class="time">' + esc(timeLabel(it.time)) + "</span>" : "") + dueHtml(it, day) + "</div>"
+    + '<button class="item-title" data-open="' + esc(openKey) + '" aria-expanded="' + open + '"><span>' + esc(it.title) + '</span><span class="caret">▶</span></button>'
+    + (meta.filter(Boolean).length ? '<span class="meta">' + esc(meta.filter(Boolean).join(" · ")) + "</span>" : "")
+    + (it.kind === "check" && done ? '<span class="byline">✓ ' + esc(m.by || "") + (m.at ? " · " + esc(clock(m.at)) : "") + "</span>" : "")
+    + (it.kind === "check" ? "" : actionsHtml(it, u, day, m))
+    + (m && m.note && !open ? '<span class="meta">Note: ' + esc(m.note) + "</span>" : "")
+    + (open ? detailsHtml(it, u, day) : "")
+    + "</div></li>";
+}
+
+/* ---------- views ---------- */
+function dayHeader() {
+  const d = state.day;
+  const rel = d === today ? "Today" : d === addDays(today, 1) ? "Tomorrow" : d === addDays(today, -1) ? "Yesterday" : fmtDay(d, { weekday: "long" });
+  return '<div class="day-nav"><button class="nav-btn" data-act="prev" aria-label="Previous day">‹</button>'
+    + "<h1>" + esc(rel) + "<small>" + esc(fmtDay(d, { weekday: "long", day: "numeric", month: "long", year: "numeric" })) + " · Sydney</small></h1>"
+    + (d === today ? "" : '<button class="today-btn" data-act="today">Today</button>')
+    + '<button class="nav-btn" data-act="next" aria-label="Next day">›</button></div>';
+}
+function progressBar(s) {
+  const pct = s.total ? Math.round(s.done / s.total * 100) : 0;
+  const msg = !s.total ? "Nothing scheduled" : s.done === s.total ? "All done" : (s.total - s.done) + " to do" + (s.late ? " · " + s.late + " overdue" : "");
+  return '<div class="progress"><div class="progress-top"><span>' + s.done + " of " + s.total + " done</span><span>" + esc(msg) + "</span></div>"
+    + '<div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="' + s.total + '" aria-valuenow="' + s.done + '"><div class="fill" style="width: ' + pct + '%"></div></div></div>';
+}
+function listOr(items, u, day, empty) { return items.length ? '<ul class="list">' + items.map(it => itemHtml(it, u, day)).join("") + "</ul>" : '<p class="empty list">' + esc(empty) + "</p>"; }
+
+function todayView(u) {
+  const day = state.day, s = dayStats(u, day);
+  const running = events.filter(e => e.type === "campaign" && e.end && e.date < day && day < e.end && eventMatchesUnit(e, u))
+    .map(e => ({ key: e.id + "-info", chip: "campaign", kind: "info", title: e.title, sub: "Running until " + short(e.end), event: e, store: "day" }));
+  let h = '<section class="day">' + dayHeader() + progressBar(s) + "</section>";
+  h += '<section class="section"><div class="section-title"><h2>Schedule</h2><span>Bookings, influencers, campaigns</span></div>' + listOr(s.dated, u, day, "Nothing scheduled for this day.") + "</section>";
+  h += '<section class="section"><div class="section-title"><h2>Tasks and deliveries</h2><span>From Marketing</span></div>' + listOr(s.open, u, day, "No open tasks.") + "</section>";
+  if (running.length) h += '<section class="section"><div class="section-title"><h2>Campaigns running</h2><span>Tap for what to do</span></div>' + infoList(running, u, day) + "</section>";
+  const up = [];
+  for (let i = 1; i <= 7; i++) { const d = addDays(day, i); for (const it of datedItems(u, d)) up.push({ ...it, _day: d }); }
+  h += '<section class="section"><div class="section-title"><h2>Coming up</h2><span>Next 7 days</span></div>'
+    + (up.length ? '<ul class="list">' + up.map(it => rowHtml(it, u, it._day)).join("") + "</ul>" : '<p class="empty list">Nothing else in the next 7 days.</p>') + "</section>";
+  return h;
+}
+function infoList(items, u, day) { return '<ul class="list">' + items.map(it => rowHtml(it, u, day, true)).join("") + "</ul>"; }
+function rowHtml(it, u, day, noDate) {
+  it._u = u;
+  it._ref = u.safe + "::" + it.store + "::" + it.key + "::" + day;
+  itemRefs.set(it._ref, { it, u, day });
+  const open = state.open.has(it._ref);
+  const m = it.kind === "info" ? null : markOf(it, u, day);
+  return '<li class="row' + stripe(it) + '"><span class="row-date">' + (noDate ? "" : esc(fmtDay(day, { weekday: "short", day: "numeric" }))) + '</span><div class="row-main">'
+    + '<div class="item-head">' + brandTag(itemBrand(it)) + '<span class="chip">' + chipLabel[it.chip] + "</span>" + (it.time ? '<span class="time">' + esc(timeLabel(it.time)) + "</span>" : "") + (m && m.status ? statusPill(it, m) : "") + "</div>"
+    + '<button class="item-title" data-open="' + esc(it._ref) + '" aria-expanded="' + open + '"><span>' + esc(it.title) + '</span><span class="caret">▶</span></button>'
+    + (it.sub ? '<span class="meta">' + esc(it.sub) + "</span>" : "")
+    + (open ? detailsHtml(it, u, day) : "") + "</div></li>";
+}
+
+function todoView(u) {
+  const all = openItems(u).map(it => ({ it, m: markOf(it, u, today) }));
+  const late = all.filter(x => !isDone(x.m) && x.it.due && x.it.due < today && x.it.start <= today);
+  const openNow = all.filter(x => !isDone(x.m) && x.it.start <= today && !(x.it.due && x.it.due < today));
+  const later = all.filter(x => !isDone(x.m) && x.it.start > today);
+  const done = all.filter(x => isDone(x.m)).sort((a, b) => String(b.m.at).localeCompare(String(a.m.at))).slice(0, 20);
+  const sortDue = arr => arr.sort((a, b) => (a.it.due || "9999").localeCompare(b.it.due || "9999"));
+  const block = (title, sub, arr, empty) => '<section class="section"><div class="section-title"><h2>' + title + "</h2><span>" + sub + "</span></div>" + listOr(arr.map(x => x.it), u, today, empty) + "</section>";
+  return block("Overdue", late.length + "", sortDue(late), "Nothing overdue.")
+    + block("To do", "Sorted by due date", sortDue(openNow), "No open tasks.")
+    + (later.length ? block("Starting later", "", later.sort((a, b) => a.it.start.localeCompare(b.it.start)), "") : "")
+    + block("Done", "Latest 20", done, "Nothing completed yet.");
+}
+
+function outcomeLabel(it) {
+  const m = docData("outcomes", it.oid);
+  if (allPosts(it).length) return ["Published", ""];
+  if (m && m.status === "came") return [it.chip === "booking" ? "Arrived" : "Came", ""];
+  if (m && m.status === "noshow") return ["No-show", "bad"];
+  const e = it.event;
+  if (e && e.state === "published") return ["Published", ""];
+  if (e && e.state === "visited") return ["Came", ""];
+  if (it.date < today) return ["Not marked", "warn"];
+  if (it.date === today) return ["Today", "soft"];
+  return [e && e.type === "booking" && e.state === "hold" ? "On hold" : "Upcoming", "soft"];
+}
+function recordView(list, showUnit) {
+  const up = list.filter(x => x.it.date >= today).sort((a, b) => (a.it.date + (a.it.time || "")).localeCompare(b.it.date + (b.it.time || "")));
+  const past = list.filter(x => x.it.date < today).sort((a, b) => (b.it.date + (b.it.time || "")).localeCompare(a.it.date + (a.it.time || "")));
+  const row = ({ it, u }) => {
+    it._u = u; it._ref = u.safe + "::" + it.store + "::" + it.key + "::" + it.date;
+    itemRefs.set(it._ref, { it, u, day: it.date });
+    const open = state.open.has(it._ref);
+    const [label, tone] = outcomeLabel(it);
+    const m = docData("outcomes", it.oid);
+    const posts = allPosts(it);
+    const pkg = (it.event && (it.event.inf && it.event.inf.package || [it.event.package, it.event.guests && it.event.guests + " guests", it.event.room].filter(Boolean).join(" · "))) || (it.task && it.task.package) || "";
+    return '<li class="row' + stripe(it) + '"><span class="row-date">' + esc(fmtDay(it.date, { day: "numeric", month: "short" })) + '</span><div class="row-main">'
+      + '<div class="item-head">' + brandTag(itemBrand(it)) + '<span class="pill ' + tone + '">' + esc(label) + "</span>" + (it.time ? '<span class="time">' + esc(timeLabel(it.time)) + "</span>" : "") + (showUnit ? '<span class="meta">' + esc(u.label) + "</span>" : "") + "</div>"
+      + '<button class="item-title" data-open="' + esc(it._ref) + '" aria-expanded="' + open + '"><span>' + esc(it.title) + '</span><span class="caret">▶</span></button>'
+      + (pkg ? '<span class="meta">' + esc(pkg) + "</span>" : "")
+      + (posts.length && !open ? '<span class="meta">' + posts.map(p => linkHtml(p.url)).join(" · ") + "</span>" : "")
+      + (open ? actionsHtml(it, u, it.date, m) + detailsHtml(it, u, it.date) : "") + "</div></li>";
+  };
+  return '<section class="section"><div class="section-title"><h2>Upcoming</h2><span>' + up.length + "</span></div>" + (up.length ? '<ul class="list">' + up.map(row).join("") + "</ul>" : '<p class="empty list">Nothing upcoming.</p>') + "</section>"
+    + '<section class="section"><div class="section-title"><h2>Past</h2><span>' + past.length + "</span></div>" + (past.length ? '<ul class="list">' + past.slice(0, 60).map(row).join("") + "</ul>" : '<p class="empty list">No past records.</p>') + "</section>";
+}
+function recordsFor(unitList, chip) {
+  const out = [];
+  for (const u of unitList) for (const it of visitsFor(u)) if (it.chip === chip) out.push({ it, u });
+  return out;
+}
+
+function storeView(u) {
+  const late = lateCount(u);
+  const infCount = recordsFor([u], "visit").length, bookCount = recordsFor([u], "booking").length;
+  const tabs = [["today", "Today"], ["todo", "To-do"], ["influencers", "Influencers"]];
+  if (bookCount) tabs.push(["bookings", "Bookings"]);
+  let h = '<div class="tabs" role="tablist">' + tabs.map(([k, l]) => '<button class="tab" role="tab" data-tab="' + k + '" aria-selected="' + (state.tab === k) + '">' + l + (k === "todo" && late ? '<span class="count">' + late + "</span>" : "") + "</button>").join("") + "</div>";
+  if (state.tab === "todo") return h + todoView(u);
+  if (state.tab === "influencers") return h + (infCount ? recordView(recordsFor([u], "visit"), false) : '<p class="empty list">No influencer visits for this store yet.</p>');
+  if (state.tab === "bookings") return h + recordView(recordsFor([u], "booking"), false);
+  return h + todayView(u);
+}
+
+/* ---------- marketing ---------- */
+function marketingView() {
+  if (state.focus) {
+    const u = unitById[state.focus];
+    return '<div><button class="link-btn" data-act="back">‹ All stores</button></div><h2 style="font-size:1.4rem">' + esc(u.label) + "</h2>" + storeView(u);
+  }
+  const tabs = [["stores", "Store progress"], ["influencers", "Influencers"], ["bookings", "Bookings"], ["assign", "Assign tasks"]];
+  let h = '<div class="tabs" role="tablist">' + tabs.map(([k, l]) => '<button class="tab" role="tab" data-tab="' + k + '" aria-selected="' + (state.tab === k) + '">' + l + "</button>").join("") + "</div>";
+  if (state.tab === "influencers") return h + syncBar() + recordView(recordsFor(units, "visit"), true);
+  if (state.tab === "bookings") return h + recordView(recordsFor(units, "booking"), true);
+  if (state.tab === "assign") return h + assignView();
+  let tot = { total: 0, done: 0, late: 0 };
+  const cards = [0].map(() => {
+    const us = units;
+    return '<section class="section"><div class="grid">' + us.map(u => {
+      const s = dayStats(u, state.day);
+      tot.total += s.total; tot.done += s.done; tot.late += s.late;
+      const pct = s.total ? Math.round(s.done / s.total * 100) : 0;
+      return '<button class="store-card' + (s.total && s.done === s.total ? " complete" : "") + '" data-focus="' + esc(u.id) + '"><b>' + esc(u.short) + "</b><span>" + u.brands.map(brandTag).join(" ") + "</span>"
+        + '<span class="count">' + (s.total ? s.done + " of " + s.total + " done" : "Nothing scheduled") + "</span>"
+        + '<div class="track"><div class="fill" style="width: ' + pct + '%"></div></div>'
+        + (s.late || s.issues ? '<span class="flag">' + [s.late && s.late + " overdue", s.issues && s.issues + " problem" + (s.issues > 1 ? "s" : "")].filter(Boolean).join(" · ") + "</span>" : "") + "</button>";
+    }).join("") + "</div></section>";
+  }).join("");
+  return h + '<section class="day">' + dayHeader() + progressBar(tot) + "</section>" + cards;
+}
+
+function assignView() {
+  const canWrite = state.dbStatus === "local" || (!!db && state.canEditTasks);
+  const k = state.kind;
+  const kinds = [["task", "Task"], ["delivery", "Delivery"], ["pickup", "Prize pickup"], ["visit", "Influencer visit"]];
+  const picks = '<div class="pick-group">' + units.map(u => '<label class="pick"><input type="checkbox" name="units" value="' + esc(u.id) + '" id="pick-' + esc(u.safe) + '">' + esc(u.short) + "</label>").join("") + "</div>";
+  const quick = '<div class="quick"><button type="button" class="btn btn-sm btn-line" data-quick="all">All stores</button>' + brands.filter(b => units.filter(u => u.brands.includes(b)).length > 1).map(b => '<button type="button" class="btn btn-sm btn-line" data-quick="' + esc(b) + '">All ' + esc(b) + " stores</button>").join("") + '<button type="button" class="btn btn-sm btn-line" data-quick="none">Clear</button></div>';
+  const brandPick = '<div class="field">Brand <span class="hint">Shown as a coloured tag on the task</span><div class="kinds">' + [["KOKO", "KOKO"], ["Cityheroes", "Cityheroes"], ["", "Other / general"]].map(([v, l]) => '<label class="pick"><input type="radio" name="brand" value="' + esc(v) + '"' + ((state.brand ?? "KOKO") === v ? " checked" : "") + ">" + l + "</label>").join("") + "</div></div>";
+  let f = '<form class="form" id="task-form"><h2 style="font-size:1.1rem">Assign to stores</h2>'
+    + (canWrite ? "" : '<p class="notice">' + (db ? "Only the hub's owner and editors can assign tasks. Ask for Editor access if you need it." : "Connecting…") + "</p>")
+    + '<div class="kinds" role="radiogroup" aria-label="Type">' + kinds.map(([v, l]) => '<label class="pick"><input type="radio" name="kind" value="' + v + '"' + (k === v ? " checked" : "") + ">" + l + "</label>").join("") + "</div>"
+    + '<label class="field">' + (k === "visit" ? "Influencer name" : "Title") + '<input id="f-title" maxlength="100" required placeholder="' + (k === "delivery" ? "e.g. Christmas display stock" : k === "pickup" ? "e.g. Halloween winner: Sanrio display set" : k === "visit" ? "e.g. @sydneyfoodie" : "e.g. Put up Christmas posters") + '"></label>'
+    + '<label class="field">Details <span class="hint">Optional</span><textarea id="f-message" rows="3" maxlength="1000" placeholder="' + (k === "pickup" ? "Winner name, how to check ID, where the prize is" : "What should the team know or do?") + '"></textarea></label>';
+  if (k === "delivery") f += '<label class="field">Items being delivered <span class="hint">One per line. Stores tick each one when it arrives.</span><textarea id="f-items" rows="4" maxlength="1500" placeholder="2 × Christmas poster A1&#10;1 × Gift box display stand&#10;50 × Flyers"></textarea></label>';
+  if (k === "visit") f += '<div class="two"><label class="field">Package<input id="f-package" maxlength="200" placeholder="e.g. $100 card + gift box"></label><label class="field">Account link<input id="f-link" type="url" placeholder="https://www.instagram.com/…"></label></div>';
+  f += brandPick + '<div class="field">Stores' + quick + '<div class="picks">' + picks + "</div></div>";
+  if (k === "visit") f += '<div class="two"><label class="field">Visit date<input type="date" id="f-start" required value="' + today + '"></label><label class="field">Arrival time <span class="hint">Optional</span><input type="time" id="f-time"></label></div>';
+  else f += '<div class="two"><label class="field">Show from<input type="date" id="f-start" required value="' + today + '"></label><label class="field">Due date <span class="hint">Optional</span><input type="date" id="f-due"></label></div>'
+    + (k === "task" ? '<label class="field">Repeat every day until <span class="hint">Optional. Use for daily checks; leave empty for a one-off task.</span><input type="date" id="f-end"></label>' : "");
+  f += '<p class="error" id="task-error" role="alert"></p><button class="btn btn-yellow" type="submit"' + (canWrite ? "" : " disabled") + ">Assign</button></form>";
+
+  const list = tasks().filter(t => (t.end || t.due || t.start) >= addDays(today, -30)).sort((a, b) => b.start.localeCompare(a.start));
+  const rows = list.map(t => {
+    const status = t.units.map(id => {
+      const u = unitById[id]; if (!u) return "";
+      let m = null;
+      if (t.kind === "visit") m = docData("outcomes", "t-" + t.id + "-" + u.safe);
+      else if (t.end) { const d = docData("days", state.day + "_" + u.safe); m = d && d.done ? d.done["t-" + t.id] : null; }
+      else { const d = docData("days", "open_" + u.safe); m = d && d.done ? d.done["t-" + t.id] : null; }
+      const bad = m && (m.status === "issue" || m.status === "noshow");
+      const ok = isDone(m) && !bad;
+      const late = !isDone(m) && t.due && t.due < today;
+      return '<span class="' + (bad || late ? "bad" : ok ? "ok" : "") + '">' + esc(u.label) + (ok ? " ✓" : bad ? " !" : late ? " overdue" : "") + "</span>";
+    }).join("");
+    const when = t.kind === "visit" ? short(t.start) + (t.time ? " " + timeLabel(t.time) : "") : (t.end ? "Daily " + short(t.start) + " – " + short(t.end) : "From " + short(t.start) + (t.due ? " · due " + short(t.due) : ""));
+    return '<li class="task-row' + (t.brand === "KOKO" ? " st-koko" : t.brand === "Cityheroes" ? " st-ch" : "") + '"><div class="task-top"><div><div class="item-head">' + brandTag(t.brand) + '<span class="chip">' + esc(chipLabel[t.kind === "visit" ? "visit" : t.kind] || "Task") + '</span><span class="meta">' + esc(when) + "</span></div><b>" + esc(t.title) + "</b></div>"
+      + (canWrite ? '<button class="del' + (state.confirmDelete === t.id ? " confirm" : "") + '" data-del="' + esc(t.id) + '">' + (state.confirmDelete === t.id ? "Confirm delete" : "Delete") + "</button>" : "") + "</div>"
+      + '<div class="unit-status">' + status + "</div></li>";
+  }).join("");
+  return f + '<section class="section"><div class="section-title"><h2>Assigned</h2><span>Status per store' + (list.some(t => t.end) ? " (daily tasks show " + esc(short(state.day)) + ")" : "") + "</span></div>"
+    + (rows ? '<ul class="list">' + rows + "</ul>" : '<p class="empty list">Nothing assigned yet. Tasks you assign show up in each store\'s checklist.</p>') + "</section>";
+}
+
+/* ---------- render ---------- */
+function statusNote() {
+  if (!db && state.dbStatus === "local") return '<p class="notice">Changes are kept on this device only in this view. Open the hub from its shared link to save them for the team.</p>';
+  if (state.dbStatus === "slow") return '<p class="notice">Saved progress can\'t be reached right now. What you see may be out of date.</p>';
+  return "";
+}
+let lastScreen = "";
+function render() {
+  const s = state.session;
+  if (!s || !(s.who === MARKETING || unitById[s.who])) { lastScreen = "login"; return renderLogin(); }
+  const draft = captureDraft();
+  itemRefs.clear();
+  const isM = s.who === MARKETING;
+  const u = isM ? null : unitById[s.who];
+  const y = window.scrollY;
+  $app.innerHTML = '<header class="bar"><div class="wrap"><div class="bar-left"><div class="bar-store"><img class="mf-logo mf-light" src="' + LOGOS.mfDark + '" alt="Morefun"><img class="mf-logo mf-dark" src="' + LOGOS.mf + '" alt="Morefun"><b>' + esc(isM ? "Marketing team" : stores[u.store].label) + "</b></div>" + (isM ? "" : brandLogos(u.brands)) + "</div>"
+    + '<div class="bar-right">' + (s.name ? "<span>" + esc(s.name) + "</span>" : "") + '<button class="btn btn-ghost" data-act="logout">Log out</button></div></div></header>'
+    + '<main class="wrap">' + statusNote() + '<p class="notice" id="flash" role="status" hidden></p>'
+    + (isM ? marketingView() : storeView(u)) + "</main>";
+  restoreDraft(draft);
+  if (lastScreen === "app") window.scrollTo(0, y);
+  lastScreen = "app";
+}
+function captureDraft() {
+  const f = document.getElementById("task-form");
+  if (!f) return null;
+  const val = id => { const el = f.querySelector("#" + id); return el ? el.value : ""; };
+  return { title: val("f-title"), message: val("f-message"), items: val("f-items"), pkg: val("f-package"), link: val("f-link"), start: val("f-start"), due: val("f-due"), end: val("f-end"), time: val("f-time"),
+    units: [...f.querySelectorAll('input[name="units"]:checked')].map(i => i.value) };
+}
+function restoreDraft(d) {
+  const f = document.getElementById("task-form");
+  if (!f || !d) return;
+  const set = (id, v) => { const el = f.querySelector("#" + id); if (el && v) el.value = v; };
+  set("f-title", d.title); set("f-message", d.message); set("f-items", d.items); set("f-package", d.pkg); set("f-link", d.link);
+  set("f-start", d.start); set("f-due", d.due); set("f-end", d.end); set("f-time", d.time);
+  for (const i of f.querySelectorAll('input[name="units"]')) i.checked = d.units.includes(i.value);
+}
+
+/* ---------- events ---------- */
+function refOf(el) { return itemRefs.get(el.dataset.item); }
+document.addEventListener("click", ev => {
+  const t = ev.target instanceof Element ? ev.target : null;
+  if (!t) return;
+  const act = t.closest("[data-act]");
+  if (act) {
+    const a = act.dataset.act;
+    if (a === "logout") { state.session = null; lsSet("mf-hub-session3", null); state.focus = null; render(); return; }
+    if (a === "prev" || a === "next" || a === "today") { state.day = a === "today" ? today : addDays(state.day, a === "prev" ? -1 : 1); subscribe(); render(); return; }
+    if (a === "sync") { runSync(); return; }
+    if (a === "back") { state.focus = null; state.tab = "stores"; render(); window.scrollTo(0, 0); return; }
+  }
+  const op = t.closest("[data-open]");
+  if (op) { const k = op.dataset.open; state.open.has(k) ? state.open.delete(k) : state.open.add(k); render(); return; }
+  const tab = t.closest("[data-tab]");
+  if (tab) { state.tab = tab.dataset.tab; render(); return; }
+  const fo = t.closest("[data-focus]");
+  if (fo) { state.focus = fo.dataset.focus; state.tab = "today"; render(); window.scrollTo(0, 0); return; }
+  const st = t.closest("[data-status]");
+  if (st) {
+    const r = refOf(st); if (!r) return;
+    const s = st.dataset.status;
+    if (s === "undo") return setStatus(r.it, r.u, r.day, null);
+    if (s === "issue") { state.open.add(r.it._ref); setStatus(r.it, r.u, r.day, "issue", { lines: (markOf(r.it, r.u, r.day) || {}).lines || {} }); return; }
+    if (s === "received" && r.it.lines) return setStatus(r.it, r.u, r.day, "received", { lines: Object.fromEntries(r.it.lines.map((_, i) => [i, true])) });
+    return setStatus(r.it, r.u, r.day, s);
+  }
+  const un = t.closest("[data-unpost]");
+  if (un) {
+    const r = refOf(un); if (!r) return;
+    const m = docData("outcomes", r.it.oid) || {};
+    const posts = (m.posts || []).filter((_, i) => String(i) !== un.dataset.unpost);
+    patchDoc("outcomes", r.it.oid, { unit: r.u.id, date: r.it.date, posts: [] }, { posts });
+    return;
+  }
+  const q = t.closest("[data-quick]");
+  if (q) {
+    const v = q.dataset.quick;
+    for (const i of document.querySelectorAll('input[name="units"]')) i.checked = v === "all" ? true : v === "none" ? false : (i.checked || unitById[i.value].brands.includes(v));
+    return;
+  }
+  const del = t.closest("[data-del]");
+  if (del) {
+    const id = del.dataset.del;
+    if (state.confirmDelete !== id) { state.confirmDelete = id; render(); return; }
+    state.confirmDelete = null;
+    if (db) db.collection("tasks").doc(id).delete().catch(() => flash("That task could not be deleted. Try again."));
+    cache.delete("tasks/" + id); render();
+  }
+});
+document.addEventListener("change", ev => {
+  const t = ev.target;
+  if (!(t instanceof HTMLInputElement)) return;
+  if (t.name === "brand") { state.brand = t.value; return; }
+  if (t.name === "kind") { const d = captureDraft(); state.kind = t.value; render(); restoreDraft(d); return; }
+  if (t.dataset.toggleDone !== undefined) { const r = refOf(t); if (r) setStatus(r.it, r.u, r.day, t.checked ? "done" : null); return; }
+  if (t.dataset.line !== undefined) {
+    const r = refOf(t); if (!r) return;
+    const m = markOf(r.it, r.u, r.day) || {};
+    const lines = { ...(m.lines || {}), [t.dataset.line]: t.checked };
+    const n = r.it.lines.filter((_, i) => lines[i]).length;
+    const status = m.status === "issue" ? "issue" : n === r.it.lines.length ? "received" : n ? "partial" : null;
+    if (status === null) return writeMark(r.it, r.u, r.day, { status: null, lines });
+    return setStatus(r.it, r.u, r.day, status, { lines });
+  }
+});
+document.addEventListener("submit", async ev => {
+  const f = ev.target;
+  if (!(f instanceof HTMLFormElement)) return;
+  ev.preventDefault();
+  if (f.dataset.noteform !== undefined) {
+    const r = refOf(f); if (!r) return;
+    const note = f.elements.namedItem("note").value.trim().slice(0, 500);
+    if (r.it.store === "outcome") await patchDoc("outcomes", r.it.oid, { unit: r.u.id, date: r.it.date, posts: [] }, { note });
+    else await writeMark(r.it, r.u, r.day, { note });
+    flash("Note saved.");
+    return;
+  }
+  if (f.dataset.postform !== undefined) {
+    const r = refOf(f); if (!r) return;
+    const url = safeUrl(f.elements.namedItem("url").value);
+    if (!url) { flash("Paste the full post link, starting with https://"); return; }
+    const m = docData("outcomes", r.it.oid) || {};
+    const posts = [...(m.posts || []), { url, by: who(), at: new Date().toISOString() }];
+    await patchDoc("outcomes", r.it.oid, { unit: r.u.id, date: r.it.date, posts: [] }, { posts });
+    flash("Post link added.");
+    return;
+  }
+  if (f.id === "task-form") {
+    const d = captureDraft();
+    const err = document.getElementById("task-error");
+    const k = state.kind;
+    if (!d.title.trim()) { err.textContent = k === "visit" ? "Add the influencer's name." : "Add a title."; return; }
+    if (!d.units.length) { err.textContent = "Choose at least one store."; return; }
+    if (!d.start) { err.textContent = "Choose a date."; return; }
+    if (d.due && d.due < d.start) { err.textContent = "The due date must be on or after the start date."; return; }
+    if (d.end && d.end < d.start) { err.textContent = "The repeat date must be on or after the start date."; return; }
+    const items = k === "delivery" ? d.items.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 40) : [];
+    if (k === "delivery" && !items.length) { err.textContent = "List at least one item being delivered."; return; }
+    if (k === "visit" && d.link && !safeUrl(d.link)) { err.textContent = "The account link must start with https://"; return; }
+    const doc = { kind: k, title: d.title.trim().slice(0, 100), message: d.message.trim().slice(0, 1000), units: d.units, start: d.start,
+      due: k !== "visit" && d.due ? d.due : null, end: k === "task" && d.end ? d.end : null, time: k === "visit" && d.time ? d.time : null,
+      brand: state.brand ?? "KOKO", items, package: k === "visit" ? d.pkg.trim().slice(0, 200) : "", link: k === "visit" ? safeUrl(d.link) : "", by: state.session.name || "Marketing", createdAt: new Date().toISOString() };
+    const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
+    try {
+      const id = db ? (await db.collection("tasks").add(doc)).id : "local" + Date.now();
+      cache.set("tasks/" + id, doc);
+      f.reset(); for (const i of f.querySelectorAll('input[name="units"]')) i.checked = false;
+      render();
+      flash("Assigned. It now shows in each store's checklist.");
+    } catch { err.textContent = "The task could not be saved. Check your connection and try again."; btn.disabled = false; }
+  }
+});
+
+/* ---------- boot ---------- */
+render();
+(async () => {
+  try {
+    db = window.claude && window.claude.use ? await window.claude.use("db") : null;
+    user = window.claude && window.claude.use ? await window.claude.use("user") : null;
+  } catch { db = null; }
+  if (!db) { state.dbStatus = "local"; render(); return; }
+  try { state.canEditTasks = !!(user && await user.canEdit()); } catch { state.canEditTasks = false; }
+  subscribe();
+  subscribeCollection("tasks");
+  subscribeCollection("outcomes");
+  subscribeCollection("inf", () => { infLoaded = true; maybeAutoSync(); });
+  try { mcp = await window.claude.use("mcp"); } catch { mcp = null; }
+  render();
+  maybeAutoSync();
+})();
+})();
+</script>
