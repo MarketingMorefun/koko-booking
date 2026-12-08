@@ -9,6 +9,9 @@
  *    parties) the package price from the live Quote all work themselves out
  *  - cancel, resend the confirmation email, copy an unpaid booking's payment link
  *  - every save is written to the booking's admin_log (who + what changed)
+ *  - signing in with the ACCOUNTS_KEY instead opens a read-only payments view
+ *    (deposits, payments, balances, CSV export) — AccountsBookings returns
+ *    money fields only, and nothing can be saved with that key
  *
  * Backend: AdminBookings / AdminUpdateBooking (locked by the ADMIN_KEY Xano
  * workspace variable), plus the existing Quote and ResendConfirmationEmail.
@@ -24,7 +27,7 @@
   "use strict";
 
   var API = "https://x8ki-letl-twmt.n7.xano.io/api:KARDPSrJ";
-  var EP = window.KOKO_ADMIN_ENDPOINTS || { list: "AdminBookings", update: "AdminUpdateBooking" };
+  var EP = Object.assign({ list: "AdminBookings", update: "AdminUpdateBooking", accounts: "AccountsBookings" }, window.KOKO_ADMIN_ENDPOINTS || {});
   var TZ = "Australia/Sydney";
   var RESUME_URL = "https://booking.morefun.com.au/booking/resume";
 
@@ -43,8 +46,9 @@
   var UNPAID = { hold: 1, pending_payment: 1 };
 
   var S = {
-    key: "", staff: "", data: null, loadedAt: null, open: null,
-    f: { q: "", loc: "", status: "active", type: "", when: "upcoming" }
+    key: "", staff: "", role: "admin", data: null, loadedAt: null, open: null,
+    f: { q: "", loc: "", status: "active", type: "", when: "upcoming" },
+    af: { q: "", loc: "", type: "", show: "received", basis: "paid", from: "", to: "" }
   };
 
   // ---------- small helpers ----------
@@ -244,6 +248,16 @@ font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);min
 .kka-adsum{display:flex;justify-content:space-between;font-weight:800;border-top:1px dashed var(--line);padding-top:8px}\
 .kka-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink2);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:10000;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.2)}\
 .kka-toast.bad{background:var(--red)}\
+.kka-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px}\
+.kka-tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:2px}\
+.kka-tile span{font-size:12px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}\
+.kka-tile b{font-size:20px;font-weight:900}\
+.kka-tablewrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:16px}\
+.kka-table{border-collapse:collapse;width:100%;font-size:13px}\
+.kka-table th{position:sticky;top:0;background:var(--soft);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);padding:9px 10px;white-space:nowrap}\
+.kka-table td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top;white-space:nowrap}\
+.kka-table .num{text-align:right}\
+.kka-mono{font-family:Menlo,Consolas,monospace;font-size:12px;color:var(--mute)}\
 @media (max-width:640px){\
 .kka-item{grid-template-columns:70px 1fr}\
 .kka-right{grid-column:1/-1;justify-items:start;text-align:left;display:flex;gap:8px;align-items:center}\
@@ -273,9 +287,9 @@ font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);min
     root.innerHTML =
       '<div class="kka-wrap"><form class="kka-login" id="kkaLogin">' +
       '<div class="kka-logo"><span>KOKO</span>Bookings</div>' +
-      "<p>Staff only. Enter the admin key to view and change bookings.</p>" +
+      "<p>Staff only. Enter your key to open bookings.</p>" +
       '<label class="kka-field"><span>Your name (for the change log)</span><input id="kkaStaff" autocomplete="name" required value="' + esc(recall("kokoAdminStaff")) + '"></label>' +
-      '<label class="kka-field"><span>Admin key</span><input id="kkaKey" type="password" autocomplete="current-password" required></label>' +
+      '<label class="kka-field"><span>Key</span><input id="kkaKey" type="password" autocomplete="current-password" required></label>' +
       '<label class="kka-check"><input type="checkbox" id="kkaRemember" checked> Remember on this device</label>' +
       (err ? '<div class="kka-err">' + esc(err) + "</div>" : "") +
       '<button class="kka-btn pri" type="submit">Open bookings</button>' +
@@ -294,13 +308,21 @@ font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);min
   async function load(keepOpen) {
     if (!S.data) root.innerHTML = '<div class="kka-wrap"><div class="kka-empty">Loading bookings…</div></div>';
     try {
-      var d = await post(EP.list, { key: S.key });
+      // the accounts key is tried second: it only opens the read-only payments view
+      var role = S.role === "accounts" ? "accounts" : "admin";
+      var d = await post(role === "accounts" ? EP.accounts : EP.list, { key: S.key });
+      if (d.error_message === "Unauthorized") {
+        role = role === "accounts" ? "admin" : "accounts";
+        d = await post(role === "accounts" ? EP.accounts : EP.list, { key: S.key });
+      }
       if (d.error_message) {
         store("kokoAdminKey", null);
         return renderLogin(d.error_message === "Unauthorized" ? "That key didn't work." : d.error_message);
       }
+      S.role = role;
       S.data = d;
       S.loadedAt = Date.now();
+      if (role === "accounts") return renderAccounts();
       renderApp();
       if (keepOpen && S.open) openBooking(S.open.id);
     } catch (e) {
@@ -436,6 +458,184 @@ font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);min
     list.onclick = function (e) {
       var it = e.target.closest(".kka-item"); if (it) openBooking(it.getAttribute("data-id"));
     };
+  }
+
+  // ---------- accounts (read-only payments view) ----------
+  // Opened by the ACCOUNTS_KEY. Shows money only and has no buttons that save:
+  // AccountsBookings sends no contact details, and AdminUpdateBooking /
+  // ResendConfirmationEmail refuse this key anyway.
+  var PAID_ST = { deposit_paid: 1, paid: 1 };
+  function monthRange(offset) {
+    var p = parts(Date.now()), y = p.y, m = p.m - 1 + offset;
+    var a = new Date(Date.UTC(y, m, 1)), b = new Date(Date.UTC(y, m + 1, 0));
+    var f = function (d) { return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()); };
+    return [f(a), f(b)];
+  }
+  function basisDate(b, basis) {
+    if (basis === "paid") return b.paid_at ? ymd(b.paid_at) : "";
+    if (basis === "booked") return b.created_at ? ymd(b.created_at) : "";
+    return bDate(b);
+  }
+  function acctMatches(b, f) {
+    var got = Number(b.deposit_paid_cents || 0);
+    if (f.show === "received" && !(got > 0 || PAID_ST[b.status])) return false;
+    if (f.show === "owing" && !(ACTIVE[b.status] && Number(b.balance_due_cents || 0) > 0)) return false;
+    if (f.show === "invoice" && b.status !== "confirmed") return false;
+    if (f.show === "refunded" && !((b.status === "refunded" || b.status === "cancelled") && (got > 0 || b.paid_at))) return false;
+    if (f.show === "review" && !b.payment_review_reason) return false;
+    if (f.loc && String(b.location_id) !== f.loc) return false;
+    if (f.type === "birthday" && b.booking_type !== "birthday_party") return false;
+    if (f.type === "group" && b.booking_type === "birthday_party") return false;
+    if (f.from || f.to) {
+      var d = basisDate(b, f.basis);
+      if (!d || (f.from && d < f.from) || (f.to && d > f.to)) return false;
+    }
+    if (f.q) {
+      var q = f.q.toLowerCase().replace(/^#/, "");
+      var hay = [b.id, b.customer_name, b.discount_reason, b.stripe_session_id].join(" ").toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  }
+  function acctRows() {
+    var f = S.af;
+    var rows = (S.data.bookings || []).filter(function (b) { return acctMatches(b, f); });
+    rows.sort(function (a, b) {
+      var da = basisDate(a, f.basis) || "", db = basisDate(b, f.basis) || "";
+      if (da !== db) return da < db ? 1 : -1;
+      return Number(b.id) - Number(a.id);
+    });
+    return rows;
+  }
+
+  function renderAccounts() {
+    if (!S.af.from && !S.af.to && !S.af.touched) { var r = monthRange(0); S.af.from = r[0]; S.af.to = r[1]; }
+    var locs = (S.data.locations || []).filter(function (l) {
+      return l.is_active || S.data.bookings.some(function (b) { return Number(b.location_id) === Number(l.id); });
+    });
+    var f = S.af;
+    root.innerHTML =
+      '<div class="kka-wrap">' +
+      '<div class="kka-top"><div class="kka-logo"><span>KOKO</span>Payments</div><span class="kka-tag">Read only</span><div class="kka-sp"></div>' +
+      '<span class="kka-meta" id="kkaMeta"></span>' +
+      '<button class="kka-btn sm" id="kkaCsv" type="button">⬇ Download CSV</button>' +
+      '<button class="kka-btn sm" id="kkaRefresh" type="button">↻ Refresh</button>' +
+      '<button class="kka-btn sm ghost" id="kkaOut" type="button">Sign out</button></div>' +
+      '<div class="kka-filters">' +
+      '<div class="kka-row"><input class="kka-search" id="kkaQ" type="search" placeholder="Search #ID, name, promo code, Stripe session" value="' + esc(f.q) + '">' +
+      '<select class="kka-sel" id="kkaLoc"><option value="">All venues</option>' +
+      locs.map(function (l) { return '<option value="' + l.id + '"' + (f.loc === String(l.id) ? " selected" : "") + ">" + esc(l.Name) + "</option>"; }).join("") +
+      "</select>" +
+      '<select class="kka-sel" id="kkaType"><option value="">Birthday + group</option><option value="birthday"' + (f.type === "birthday" ? " selected" : "") + '>Birthday only</option><option value="group"' + (f.type === "group" ? " selected" : "") + ">Group only</option></select></div>" +
+      '<div class="kka-row"><select class="kka-sel" id="kkaBasis">' +
+      [["paid", "Paid date"], ["party", "Party date"], ["booked", "Booked date"]].map(function (o) { return '<option value="' + o[0] + '"' + (f.basis === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") +
+      '</select><input class="kka-sel" type="date" id="kkaFrom" value="' + esc(f.from) + '" aria-label="From"><span class="kka-note">to</span>' +
+      '<input class="kka-sel" type="date" id="kkaTo" value="' + esc(f.to) + '" aria-label="To">' +
+      '<div class="kka-chips" id="kkaRange"><button type="button" class="kka-chip" data-r="0">This month</button><button type="button" class="kka-chip" data-r="-1">Last month</button><button type="button" class="kka-chip" data-r="all">All dates</button></div></div>' +
+      '<div class="kka-row"><div class="kka-chips" id="kkaShow"></div></div>' +
+      "</div>" +
+      '<div class="kka-tiles" id="kkaTiles"></div>' +
+      '<div id="kkaList"></div></div>';
+
+    root.querySelector("#kkaRefresh").onclick = function () { load(); };
+    root.querySelector("#kkaOut").onclick = function () { store("kokoAdminKey", null); S.key = ""; S.data = null; S.role = "admin"; renderLogin(); };
+    root.querySelector("#kkaCsv").onclick = acctCsv;
+    var qT;
+    root.querySelector("#kkaQ").addEventListener("input", function (e) {
+      clearTimeout(qT); var v = e.target.value;
+      qT = setTimeout(function () { S.af.q = v.trim(); renderAcctList(); }, 150);
+    });
+    root.querySelector("#kkaLoc").onchange = function (e) { S.af.loc = e.target.value; renderAcctList(); };
+    root.querySelector("#kkaType").onchange = function (e) { S.af.type = e.target.value; renderAcctList(); };
+    root.querySelector("#kkaBasis").onchange = function (e) { S.af.basis = e.target.value; renderAcctList(); };
+    root.querySelector("#kkaFrom").onchange = function (e) { S.af.from = e.target.value; S.af.touched = true; renderAcctList(); };
+    root.querySelector("#kkaTo").onchange = function (e) { S.af.to = e.target.value; S.af.touched = true; renderAcctList(); };
+    root.querySelector("#kkaRange").onclick = function (e) {
+      var c = e.target.closest("[data-r]"); if (!c) return;
+      var v = c.getAttribute("data-r"), r = v === "all" ? ["", ""] : monthRange(Number(v));
+      S.af.from = r[0]; S.af.to = r[1]; S.af.touched = true;
+      root.querySelector("#kkaFrom").value = r[0]; root.querySelector("#kkaTo").value = r[1];
+      renderAcctList();
+    };
+    root.querySelector("#kkaShow").onclick = function (e) {
+      var c = e.target.closest("[data-v]"); if (!c) return;
+      S.af.show = c.getAttribute("data-v"); renderAcctList();
+    };
+    renderAcctList();
+  }
+
+  function renderAcctList() {
+    var f = S.af;
+    var counts = {};
+    ["received", "owing", "invoice", "refunded", "review", "all"].forEach(function (k) {
+      counts[k] = (S.data.bookings || []).filter(function (b) { return acctMatches(b, Object.assign({}, f, { show: k })); }).length;
+    });
+    var showEl = root.querySelector("#kkaShow");
+    showEl.innerHTML = [["received", "Money received"], ["owing", "Balance owing"], ["invoice", "Invoice (no card)"], ["refunded", "Paid, then cancelled / refunded"], ["review", "Payment review"], ["all", "Every booking"]].map(function (o) {
+      return '<button type="button" class="kka-chip" data-v="' + o[0] + '" aria-pressed="' + (f.show === o[0]) + '">' + esc(o[1]) + '<span class="n">' + counts[o[0]] + "</span></button>";
+    }).join("");
+
+    var rows = acctRows();
+    var sum = { total: 0, off: 0, got: 0, owe: 0 };
+    rows.forEach(function (b) {
+      sum.total += Number(b.grand_total_cents || 0);
+      sum.off += Number(b.discount_cents || 0);
+      sum.got += Number(b.deposit_paid_cents || 0);
+      if (ACTIVE[b.status]) sum.owe += Number(b.balance_due_cents || 0);
+    });
+    root.querySelector("#kkaTiles").innerHTML =
+      tile("Bookings", String(rows.length)) + tile("Booking value", money(sum.total)) + tile("Discounts", money(sum.off)) +
+      tile("Received online", money(sum.got)) + tile("Balance still due", money(sum.owe));
+    root.querySelector("#kkaMeta").textContent = "updated " + new Date(S.loadedAt).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" });
+
+    var list = root.querySelector("#kkaList");
+    if (!rows.length) { list.innerHTML = '<div class="kka-empty">No bookings match these filters.</div>'; return; }
+    var LIMIT = 500;
+    list.innerHTML = '<div class="kka-tablewrap"><table class="kka-table"><thead><tr>' +
+      "<th>#</th><th>Party date</th><th>Venue</th><th>Customer</th><th>Status</th>" +
+      '<th class="num">Total</th><th class="num">Discount</th><th class="num">Received</th><th class="num">Balance due</th>' +
+      "<th>Paid at</th><th>Promo / credit</th><th>Stripe session</th></tr></thead><tbody>" +
+      rows.slice(0, LIMIT).map(function (b) {
+        var s = STATUS[b.status] || { label: b.status, tone: "expired" };
+        var bal = Number(b.balance_due_cents || 0);
+        return "<tr><td><b>" + b.id + "</b></td>" +
+          "<td>" + esc(bDate(b) || "—") + "</td>" +
+          "<td>" + esc(locName(b.location_id)) + '<div class="kka-note">' + esc(typeLabel(b.booking_type)) + " · " + esc(pkgName(b.package_id)) + " · " + esc(b.guests || 0) + " guests</div></td>" +
+          "<td>" + esc(b.customer_name || "—") + "</td>" +
+          '<td><span class="kka-pill ' + s.tone + '">' + esc(s.label) + "</span>" + (b.payment_review_reason ? '<div class="kka-note" title="' + esc(b.payment_review_reason) + '">⚠ review</div>' : "") + "</td>" +
+          '<td class="num">' + money(b.grand_total_cents) + "</td>" +
+          '<td class="num">' + (Number(b.discount_cents) ? "−" + money(b.discount_cents) : "—") + "</td>" +
+          '<td class="num"><b>' + money(b.deposit_paid_cents) + "</b></td>" +
+          '<td class="num">' + (ACTIVE[b.status] && bal > 0 ? money(bal) : "—") + "</td>" +
+          "<td>" + esc(b.paid_at ? fmtShort(b.paid_at) : "—") + "</td>" +
+          "<td>" + esc(b.discount_reason || "—") + "</td>" +
+          '<td class="kka-mono">' + esc(b.stripe_session_id ? "…" + String(b.stripe_session_id).slice(-10) : "—") + "</td></tr>";
+      }).join("") +
+      "</tbody></table></div>" +
+      (rows.length > LIMIT ? '<p class="kka-note" style="text-align:center;margin-top:16px">Showing the first ' + LIMIT + " of " + rows.length + " — the CSV has them all.</p>" : "") +
+      '<p class="kka-note" style="margin-top:12px">Received = paid online through Stripe (deposit, or the full amount for groups paid in full). Balance due is paid at the venue on the day. Refunds are made in Stripe and are not shown here.</p>';
+  }
+  function tile(k, v) { return '<div class="kka-tile"><span>' + esc(k) + "</span><b>" + esc(v) + "</b></div>"; }
+
+  function acctCsv() {
+    var rows = acctRows();
+    var cell = function (v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var d = function (c) { return (Number(c || 0) / 100).toFixed(2); };
+    var head = ["Booking ID", "Booked date", "Party date", "Paid at", "Venue", "Type", "Package", "Guests", "Customer", "Status",
+      "Package $", "Add-ons $", "Total $", "Discount $", "Promo / credit", "Surcharge $", "Received online $", "Balance due $", "Payment type", "Stripe session", "Payment review"];
+    var lines = [head.join(",")].concat(rows.map(function (b) {
+      return [b.id, b.created_at ? ymd(b.created_at) : "", bDate(b), b.paid_at ? ymd(b.paid_at) + " " + hm(b.paid_at) : "",
+        locName(b.location_id), typeLabel(b.booking_type), pkgName(b.package_id), b.guests || 0, b.customer_name || "",
+        (STATUS[b.status] || {}).label || b.status, d(b.package_total_cents), d(b.addons_total_cents), d(b.grand_total_cents),
+        d(b.discount_cents), b.discount_reason || "", d(b.surcharge_cents), d(b.deposit_paid_cents),
+        d(ACTIVE[b.status] ? b.balance_due_cents : 0), b.checkout_payment_type || "", b.stripe_session_id || "", b.payment_review_reason || ""].map(cell).join(",");
+    }));
+    var blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "koko-payments" + (S.af.from || S.af.to ? "-" + (S.af.from || "start") + "-to-" + (S.af.to || "today") : "") + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
 
   // ---------- detail / edit ----------

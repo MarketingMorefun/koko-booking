@@ -1,0 +1,89 @@
+// Accounts (read-only) view of the staff page: every booking's money fields
+// only — no phone, email, child details, notes or change log — plus venue and
+// package names. Locked behind the ACCOUNTS_KEY workspace variable
+// (Settings → Workspace Variables); unset = every call is refused.
+// ACCOUNTS_KEY can't save anything: AdminUpdateBooking and
+// ResendConfirmationEmail accept only ADMIN_KEY.
+// POST (not GET) so the key never ends up in a URL / server log.
+query AccountsBookings verb=POST {
+  api_group = "KOKO Booking"
+
+  input {
+    text key
+  }
+
+  stack {
+    var $error_message {
+      value = null
+    }
+
+    var $Bookings {
+      value = []
+    }
+
+    var $Locations {
+      value = []
+    }
+
+    var $Packages {
+      value = []
+    }
+
+    conditional {
+      if ($input.key == null || $input.key == "" || $env.ACCOUNTS_KEY == null || $env.ACCOUNTS_KEY == "" || $input.key != $env.ACCOUNTS_KEY) {
+        var $error_message {
+          value = "Unauthorized"
+        }
+      }
+
+      else {
+        db.query bookings {
+          return = {type: "list"}
+          output = [
+            "id"
+            "created_at"
+            "location_id"
+            "booking_type"
+            "date"
+            "start_ts"
+            "guests"
+            "status"
+            "customer_name"
+            "package_id"
+            "package_total_cents"
+            "addons_total_cents"
+            "grand_total_cents"
+            "discount_cents"
+            "discount_reason"
+            "deposit_paid_cents"
+            "surcharge_cents"
+            "balance_due_cents"
+            "paid_at"
+            "stripe_session_id"
+            "checkout_payment_type"
+            "checkout_payment_cents"
+            "payment_review_reason"
+          ]
+        } as $Bookings
+
+        db.query Locations {
+          return = {type: "list"}
+          output = ["id", "Name", "is_active"]
+        } as $Locations
+
+        db.query Packages {
+          return = {type: "list"}
+          output = ["id", "Name"]
+        } as $Packages
+      }
+    }
+  }
+
+  response = {
+    error_message: $error_message
+    role         : "accounts"
+    bookings     : $Bookings
+    locations    : $Locations
+    packages     : $Packages
+  }
+}
